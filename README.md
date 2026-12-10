@@ -53,6 +53,11 @@ The primary interface where users submit queries and Auto Router V2 selects the 
 
 ![Live Router Playground](screenshots/playground.png)
 
+### Playground — Actual Model Response
+An example of the router selecting a model and generating a response.
+
+![Playground Result](screenshots/playgroundresult.png)
+
 ### Benchmark Dashboard
 Explore model comparisons, benchmark scores, latency measurements, and evaluation results.
 
