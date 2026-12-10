@@ -1,0 +1,190 @@
+{
+  "questions_file": "questions_router_test.json",
+  "counts": {
+    "small": 12,
+    "big": 8
+  },
+  "total": 20,
+  "decisions": [
+    {
+      "id": 1,
+      "difficulty": "easy",
+      "category": "Simple factual questions",
+      "question": "What is the capital city of Canada?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Short straightforward lookup/basic task; routing to small model."
+    },
+    {
+      "id": 2,
+      "difficulty": "easy",
+      "category": "Simple factual questions",
+      "question": "What does DNS stand for in computer networking?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Short straightforward lookup/basic task; routing to small model."
+    },
+    {
+      "id": 3,
+      "difficulty": "easy",
+      "category": "Basic coding",
+      "question": "Write a Python function to count the number of vowels in a string.",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Short straightforward lookup/basic task; routing to small model."
+    },
+    {
+      "id": 4,
+      "difficulty": "easy",
+      "category": "Basic coding",
+      "question": "How do you remove duplicate items from a Python list while keeping the order?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "No complex reasoning or advanced conceptual signals; routing to small model."
+    },
+    {
+      "id": 5,
+      "difficulty": "medium",
+      "category": "Medium coding",
+      "question": "Write a Python generator function that yields chunks of size k from an arbitrary iterable without loading the whole iterable into memory.",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "No complex reasoning or advanced conceptual signals; routing to small model."
+    },
+    {
+      "id": 6,
+      "difficulty": "medium",
+      "category": "Medium coding",
+      "question": "Implement a thread-safe token bucket rate limiter in Python with configurable refill rate and capacity.",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "No complex reasoning or advanced conceptual signals; routing to small model."
+    },
+    {
+      "id": 7,
+      "difficulty": "hard",
+      "category": "Advanced DSA",
+      "question": "Explain how Tarjan's strongly connected components algorithm works, derive its time complexity, and contrast it with Kosaraju's algorithm.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 2 >= 2: reasoning/technical signals (derive, time complexity)."
+    },
+    {
+      "id": 8,
+      "difficulty": "hard",
+      "category": "Advanced DSA",
+      "question": "Design an O(1) time data structure supporting insert, delete, and getRandom for duplicate elements, and analyze its worst-case vs amortized time complexity.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 2 >= 2: reasoning/technical signals (worst-case, time complexity)."
+    },
+    {
+      "id": 9,
+      "difficulty": "hard",
+      "category": "Advanced DSA",
+      "question": "Explain why dynamic programming on trees (tree DP) works for Maximum Independent Set on a tree even though the problem is NP-complete on general graphs.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 2 >= 2: strong domain signal (dynamic programming, np-complete)."
+    },
+    {
+      "id": 10,
+      "difficulty": "hard",
+      "category": "Multi-step reasoning",
+      "question": "Four people must cross a dark bridge at night with one flashlight. Their crossing times are 1, 2, 5, and 10 minutes, and at most two can cross at once at the slower person's pace. What is the minimum total time to get everyone across, and what is the exact sequence of crossings?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "No complex reasoning or advanced conceptual signals; routing to small model."
+    },
+    {
+      "id": 11,
+      "difficulty": "hard",
+      "category": "Multi-step reasoning",
+      "question": "Five houses in a row are painted five different colors. Use these constraints to determine who owns the fish:\n1. The red house is immediately to the left of the green house.\n2. The person in the middle house drinks milk.\n3. The blue house is next to the first house.\n4. Only one valid arrangement exists—derive it step-by-step.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 3 >= 2: reasoning/technical signals (derive, step-by-step); multi-constraint/list format."
+    },
+    {
+      "id": 12,
+      "difficulty": "easy",
+      "category": "Mathematical reasoning",
+      "question": "What is 18% of 250?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Short straightforward lookup/basic task; routing to small model."
+    },
+    {
+      "id": 13,
+      "difficulty": "hard",
+      "category": "Mathematical reasoning",
+      "question": "Two fair dice are rolled. Given that their sum is at least 9, what is the conditional probability that at least one die shows a 6? Show your derivation.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 2 >= 2: reasoning/technical signals (derivation, conditional probability)."
+    },
+    {
+      "id": 14,
+      "difficulty": "hard",
+      "category": "Mathematical reasoning",
+      "question": "Prove that for any integer n >= 1, the sum of the first n odd positive integers equals n^2, and explain why this holds both algebraically and geometrically.",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Complexity score 1 < 2 (reasoning/technical signals (prove)); routing to small model."
+    },
+    {
+      "id": 15,
+      "difficulty": "hard",
+      "category": "Technical architecture",
+      "question": "Compare consistent hashing with virtual nodes against simple modulo hashing for a distributed cache cluster. What happens to key movement when a node fails?",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 3 >= 2: strong domain signal (consistent hashing); reasoning/technical signals (distributed)."
+    },
+    {
+      "id": 16,
+      "difficulty": "hard",
+      "category": "Technical architecture",
+      "question": "Explain the trade-offs between B-tree indexes and LSM tree storage engines for write-heavy vs read-heavy workloads, including write amplification and compaction.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 3 >= 2: strong domain signal (b-tree, lsm tree); reasoning/technical signals (trade-off)."
+    },
+    {
+      "id": 17,
+      "difficulty": "hard",
+      "category": "Database and concurrency concepts",
+      "question": "Explain how MVCC (Multi-Version Concurrency Control) works in PostgreSQL, why readers do not block writers, and what role VACUUM plays.",
+      "model_size": "big",
+      "chosen_model": "openai/gpt-oss-120b",
+      "routing_reason": "Complexity score 3 >= 2: strong domain signal (mvcc); reasoning/technical signals (concurrency)."
+    },
+    {
+      "id": 18,
+      "difficulty": "hard",
+      "category": "Database and concurrency concepts",
+      "question": "What is a deadlock in concurrent transaction processing, how do wait-for graphs detect it, and how does lock ordering prevent it?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Short straightforward lookup/basic task; routing to small model."
+    },
+    {
+      "id": 19,
+      "difficulty": "medium",
+      "category": "Edge cases and debugging",
+      "question": "What is the subtle bug in Python when modifying a dictionary's keys while iterating over it directly, and how do you fix it safely?",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Short straightforward lookup/basic task; routing to small model."
+    },
+    {
+      "id": 20,
+      "difficulty": "hard",
+      "category": "Edge cases and debugging",
+      "question": "Explain what happens in Python when a generator raises StopIteration inside another generator or async coroutine (PEP 479), why it was changed, and what edge case it prevents.",
+      "model_size": "small",
+      "chosen_model": "openai/gpt-oss-20b",
+      "routing_reason": "Complexity score 1 < 2 (reasoning/technical signals (edge case)); routing to small model."
+    }
+  ]
+}

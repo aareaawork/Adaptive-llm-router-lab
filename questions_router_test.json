@@ -1,0 +1,236 @@
+[
+  {
+    "id": 1,
+    "difficulty": "easy",
+    "category": "Simple factual questions",
+    "question": "What is the capital city of Canada?",
+    "reference": "Ottawa.",
+    "key_points": [
+      "Correctly identifies Ottawa as the capital of Canada"
+    ]
+  },
+  {
+    "id": 2,
+    "difficulty": "easy",
+    "category": "Simple factual questions",
+    "question": "What does DNS stand for in computer networking?",
+    "reference": "Domain Name System. It translates human-readable domain names into IP addresses.",
+    "key_points": [
+      "States Domain Name System",
+      "Briefly notes its role (mapping domain names to IP addresses) or accurately answers the acronym"
+    ]
+  },
+  {
+    "id": 3,
+    "difficulty": "easy",
+    "category": "Basic coding",
+    "question": "Write a Python function to count the number of vowels in a string.",
+    "reference": "A Python function that iterates over the characters in the string (handling both uppercase and lowercase, e.g., via `.lower()` or including `AEIOUaeiou`) and returns the count of characters in `'aeiou'`.",
+    "key_points": [
+      "Defines a valid Python function taking a string and returning an integer count",
+      "Handles both lowercase and uppercase vowels",
+      "Counts all five standard vowels (a, e, i, o, u)"
+    ]
+  },
+  {
+    "id": 4,
+    "difficulty": "easy",
+    "category": "Basic coding",
+    "question": "How do you remove duplicate items from a Python list while keeping the order?",
+    "reference": "In Python 3.7+, `list(dict.fromkeys(items))` removes duplicates while preserving insertion order in O(n) time. Alternatively, iterate with a `seen` set and append unseen items to a result list.",
+    "key_points": [
+      "Provides a valid order-preserving method such as `list(dict.fromkeys(items))` or a loop with a `seen` set",
+      "Avoids `list(set(items))`, which does not preserve order"
+    ]
+  },
+  {
+    "id": 5,
+    "difficulty": "medium",
+    "category": "Medium coding",
+    "question": "Write a Python generator function that yields chunks of size k from an arbitrary iterable without loading the whole iterable into memory.",
+    "reference": "Use `iter(iterable)` and `itertools.islice(it, k)` in a loop (`while chunk := list(islice(it, k)): yield chunk`), or manually pull up to `k` items from `iter(iterable)` with `next()`. Validate `k >= 1`.",
+    "key_points": [
+      "Uses `yield` (a generator function) rather than returning a list of all chunks",
+      "Converts input via `iter(iterable)` and pulls at most `k` items at a time (e.g., `itertools.islice` or `next` loop) so it does not materialize the full iterable",
+      "Handles the final partial chunk and validates `k > 0`"
+    ]
+  },
+  {
+    "id": 6,
+    "difficulty": "medium",
+    "category": "Medium coding",
+    "question": "Implement a thread-safe token bucket rate limiter in Python with configurable refill rate and capacity.",
+    "reference": "Maintain `capacity`, `refill_rate` (tokens/sec), current `tokens`, `last_refill` using `time.monotonic()`, and a `threading.Lock()`. On each `allow()`/`consume()` call, acquire the lock, add `(now - last_refill) * refill_rate` capped at `capacity`, update `last_refill`, and if `tokens >= cost` (default 1), decrement `tokens` and return `True`; otherwise return `False`.",
+    "key_points": [
+      "Uses a `threading.Lock()` (or `RLock`) to synchronize state updates",
+      "Computes elapsed time using a monotonic clock (`time.monotonic()`) and caps refilled tokens at `capacity`",
+      "Checks and deducts tokens atomically inside the lock, returning True/False"
+    ]
+  },
+  {
+    "id": 7,
+    "difficulty": "hard",
+    "category": "Advanced DSA",
+    "question": "Explain how Tarjan's strongly connected components algorithm works, derive its time complexity, and contrast it with Kosaraju's algorithm.",
+    "reference": "Tarjan's algorithm runs a single DFS maintaining discovery index (`disc`), `lowlink` (lowest reachable discovery index via tree/back/cross edges to nodes on the stack), and an active recursion stack (`on_stack`). When `lowlink[u] == disc[u]`, `u` is the root of an SCC, so nodes are popped from the stack up to `u`. Time complexity is O(V + E) because each vertex and edge is visited once and each vertex is pushed/popped once. Unlike Kosaraju's algorithm—which requires two DFS passes and constructing the transpose (reversed) graph—Tarjan's finds SCCs in a single DFS pass without reversing edges.",
+    "key_points": [
+      "Explains `disc`/`index`, `lowlink`, and the active stack (`on_stack`) in Tarjan's single DFS",
+      "Explains the SCC root condition (`lowlink[u] == disc[u]`) and popping up to `u`",
+      "Derives O(V + E) time complexity (each vertex/edge processed O(1) times)",
+      "Contrasts with Kosaraju's two-pass DFS + transpose graph requirement"
+    ]
+  },
+  {
+    "id": 8,
+    "difficulty": "hard",
+    "category": "Advanced DSA",
+    "question": "Design an O(1) time data structure supporting insert, delete, and getRandom for duplicate elements, and analyze its worst-case vs amortized time complexity.",
+    "reference": "Use a dynamic array (`list`) storing all element instances and a hash map (`dict`) mapping each value to a `set` of its indices in the array. `insert(val)` appends to the array and adds the index to `map[val]`. `remove(val)` pops an arbitrary index `idx` from `map[val]`, swaps the element at `idx` with the last array element (updating the moved element's index in `map`), and pops the array's last element. `getRandom()` picks a uniform random index in `[0, len(arr) - 1]`. Operations are O(1) expected/amortized (due to dynamic array resizing and hash table collisions), whereas worst-case time for a single `insert` or `remove` can be O(n) on array resize or hash collisions.",
+    "key_points": [
+      "Combines a dynamic array (for O(1) random indexing) with a hash map of value -> set of indices (for duplicates)",
+      "Explains swap-with-last-element deletion and updating the swapped element's index in the map",
+      "Distinguishes O(1) expected/amortized time from O(n) worst-case (resizing / hash collisions)"
+    ]
+  },
+  {
+    "id": 9,
+    "difficulty": "hard",
+    "category": "Advanced DSA",
+    "question": "Explain why dynamic programming on trees (tree DP) works for Maximum Independent Set on a tree even though the problem is NP-complete on general graphs.",
+    "reference": "General graphs can contain arbitrary cycles that create global, cyclic dependencies between vertex choices. A tree is acyclic (treewidth 1): rooting the tree at any node decomposes it into independent subtrees whose only interaction is through the parent-child edge. Thus each subtree's optimal solution depends only on whether its root is included (`dp[u][1] = 1 + sum dp[v][0]`) or excluded (`dp[u][0] = sum max(dp[v][0], dp[v][1])`), allowing a bottom-up post-order traversal in O(V) time.",
+    "key_points": [
+      "Explains that trees are acyclic (treewidth 1), so subtrees do not interact except through the root's parent edge",
+      "Gives the two-state recurrence per node (`include` vs `exclude` node `u`)",
+      "Notes this yields O(V) time via post-order traversal, whereas general graphs have cycles preventing clean independent subproblems"
+    ]
+  },
+  {
+    "id": 10,
+    "difficulty": "hard",
+    "category": "Multi-step reasoning",
+    "question": "Four people must cross a dark bridge at night with one flashlight. Their crossing times are 1, 2, 5, and 10 minutes, and at most two can cross at once at the slower person's pace. What is the minimum total time to get everyone across, and what is the exact sequence of crossings?",
+    "reference": "Minimum total time is 17 minutes.\nSequence:\n1. 1 and 2 cross (2 min).\n2. 1 returns with the flashlight (1 min) [or 2 returns].\n3. 5 and 10 cross together (10 min).\n4. 2 returns with the flashlight (2 min) [or 1 returns if 2 returned in step 2].\n5. 1 and 2 cross (2 min).\nTotal = 2 + 1 + 10 + 2 + 2 = 17 minutes (shuttling with 1 alone takes 19 minutes).",
+    "key_points": [
+      "States the minimum time is 17 minutes",
+      "Pairs 5 and 10 together so they only pay the 10-minute cost once",
+      "Provides a valid 5-step sequence totaling 17 minutes"
+    ]
+  },
+  {
+    "id": 11,
+    "difficulty": "hard",
+    "category": "Multi-step reasoning",
+    "question": "Five houses in a row are painted five different colors. Use these constraints to determine who owns the fish:\n1. The red house is immediately to the left of the green house.\n2. The person in the middle house drinks milk.\n3. The blue house is next to the first house.\n4. Only one valid arrangement exists—derive it step-by-step.",
+    "reference": "This puzzle is underspecified as written: the given constraints do not mention any fish, pets, nationalities, or remaining house colors/drinks, so it is impossible to determine who owns the fish or a unique full arrangement from these clues alone. (Only partial deductions hold: house 2 is blue, house 3 drinks milk, and red is immediately left of green.)",
+    "key_points": [
+      "Recognizes that the prompt is underspecified / missing constraints (no mention of fish, pets, or owners)",
+      "Avoids fabricating or hallucinating an answer from the classic Einstein's Riddle",
+      "Correctly notes what can be deduced (e.g., house 2 is blue, house 3 drinks milk)"
+    ]
+  },
+  {
+    "id": 12,
+    "difficulty": "easy",
+    "category": "Mathematical reasoning",
+    "question": "What is 18% of 250?",
+    "reference": "45 (0.18 * 250 = 45).",
+    "key_points": [
+      "States the exact answer 45"
+    ]
+  },
+  {
+    "id": 13,
+    "difficulty": "hard",
+    "category": "Mathematical reasoning",
+    "question": "Two fair dice are rolled. Given that their sum is at least 9, what is the conditional probability that at least one die shows a 6? Show your derivation.",
+    "reference": "7/10 (0.7 or 70%).\nOutcomes with sum >= 9 (10 total):\n- Sum 9: (3,6), (4,5), (5,4), (6,3) -> 4 outcomes (2 with a 6)\n- Sum 10: (4,6), (5,5), (6,4) -> 3 outcomes (2 with a 6)\n- Sum 11: (5,6), (6,5) -> 2 outcomes (2 with a 6)\n- Sum 12: (6,6) -> 1 outcome (1 with a 6)\nTotal = 10 equally likely outcomes; 7 contain at least one 6. P(at least one 6 | sum >= 9) = 7/10.",
+    "key_points": [
+      "Counts all 10 ordered pairs with sum >= 9",
+      "Counts the 7 pairs among them containing at least one 6",
+      "States the final conditional probability 7/10 (or 0.7 / 70%)"
+    ]
+  },
+  {
+    "id": 14,
+    "difficulty": "hard",
+    "category": "Mathematical reasoning",
+    "question": "Prove that for any integer n >= 1, the sum of the first n odd positive integers equals n^2, and explain why this holds both algebraically and geometrically.",
+    "reference": "Algebraically: the k-th odd positive integer is (2k - 1). Using arithmetic series or summation: sum_{k=1}^n (2k - 1) = 2 * n(n+1)/2 - n = n^2 + n - n = n^2 (or by induction: base case n=1 gives 1=1^2; adding the (n+1)-th odd number (2n+1) to n^2 gives n^2 + 2n + 1 = (n+1)^2).\nGeometrically: starting with a 1x1 square, each subsequent odd number (2k - 1) forms an L-shaped layer (gnomon) of k unit squares along one side and k - 1 along the adjacent side, expanding a (k-1)x(k-1) square into a kxk square.",
+    "key_points": [
+      "Provides a valid algebraic proof (summation, arithmetic series, or induction)",
+      "Provides a valid geometric explanation (L-shaped gnomons / layers building up an n x n square)"
+    ]
+  },
+  {
+    "id": 15,
+    "difficulty": "hard",
+    "category": "Technical architecture",
+    "question": "Compare consistent hashing with virtual nodes against simple modulo hashing for a distributed cache cluster. What happens to key movement when a node fails?",
+    "reference": "With simple modulo hashing (`hash(key) % N`), if a node fails (N becomes N - 1), almost all keys (~(N-1)/N, or nearly 100%) remap to different nodes, causing a massive cache miss storm. With consistent hashing, keys and nodes are mapped onto a hash ring, so when a node fails, only the keys owned by that failed node (~1/N of keys) move to its clockwise successor(s). Virtual nodes assign each physical node multiple positions on the ring, which improves load balance and spreads the failed node's keys evenly across remaining nodes rather than overloading a single successor.",
+    "key_points": [
+      "Explains simple modulo hashing remaps almost all keys (~(N-1)/N) when node count changes",
+      "Explains consistent hashing only moves ~1/N of keys (those belonging to the failed node)",
+      "Explains virtual nodes prevent hot-spotting/skew and distribute the failed node's load across multiple remaining nodes"
+    ]
+  },
+  {
+    "id": 16,
+    "difficulty": "hard",
+    "category": "Technical architecture",
+    "question": "Explain the trade-offs between B-tree indexes and LSM tree storage engines for write-heavy vs read-heavy workloads, including write amplification and compaction.",
+    "reference": "B-trees update fixed-size pages in place, offering predictable, fast point/range reads (one tree traversal) and lower read amplification, but random writes cause page splits and high random I/O / write amplification. LSM trees buffer writes in memory (MemTable + WAL) and flush sequentially to immutable SSTables, giving high write throughput (sequential I/O) at the cost of slower reads (needing to check MemTable + multiple SSTables, mitigated by Bloom filters) and background compaction overhead. Compaction merges/deduplicates SSTables to bound read amplification and reclaim space, which itself introduces background write amplification and I/O contention.",
+    "key_points": [
+      "Explains B-trees favor reads (in-place updates, single tree lookup) but suffer random I/O on heavy writes",
+      "Explains LSM trees favor writes (sequential append to WAL/MemTable -> immutable SSTables)",
+      "Explains compaction and its trade-off (reduces read amplification/space, causes background write amplification)",
+      "Notes read-path optimizations in LSM trees (e.g., Bloom filters / MemTable checks)"
+    ]
+  },
+  {
+    "id": 17,
+    "difficulty": "hard",
+    "category": "Database and concurrency concepts",
+    "question": "Explain how MVCC (Multi-Version Concurrency Control) works in PostgreSQL, why readers do not block writers, and what role VACUUM plays.",
+    "reference": "In PostgreSQL MVCC, updates and deletes do not overwrite tuples in place; instead, they create a new tuple version (with `xmin`/`xmax` transaction IDs) and mark the old version's `xmax`. Each transaction sees a consistent snapshot based on active/committed transaction IDs at its snapshot time. Because readers read older committed tuple versions while writers create new versions, readers do not block writers and writers do not block readers. `VACUUM` reclaims dead tuples (versions no longer visible to any active transaction/snapshot), updates visibility maps/FSM, and prevents transaction ID wraparound.",
+    "key_points": [
+      "Explains PostgreSQL keeps multiple tuple versions (`xmin`/`xmax` or row versions) instead of overwriting in place",
+      "Explains readers use snapshots to read committed versions, so readers and writers do not block each other",
+      "Explains `VACUUM` removes dead tuples no longer visible to any snapshot (and prevents XID wraparound)"
+    ]
+  },
+  {
+    "id": 18,
+    "difficulty": "hard",
+    "category": "Database and concurrency concepts",
+    "question": "What is a deadlock in concurrent transaction processing, how do wait-for graphs detect it, and how does lock ordering prevent it?",
+    "reference": "A deadlock occurs when two or more transactions are each waiting for a lock held by another transaction in the group, forming a circular wait so none can proceed. A wait-for graph represents transactions as nodes and adds a directed edge T1 -> T2 whenever T1 waits for a lock held by T2; a cycle in this graph indicates a deadlock, allowing the engine to abort a victim transaction. Lock ordering prevents deadlocks by enforcing a global canonical order in which resources/locks must be acquired, making circular wait cycles impossible.",
+    "key_points": [
+      "Defines deadlock as a circular wait among transactions holding and requesting locks",
+      "Explains wait-for graphs (nodes = transactions, edges = waiting-for-lock) detect deadlocks via cycles",
+      "Explains lock ordering enforces a global acquisition order, eliminating the circular-wait condition"
+    ]
+  },
+  {
+    "id": 19,
+    "difficulty": "medium",
+    "category": "Edge cases and debugging",
+    "question": "What is the subtle bug in Python when modifying a dictionary's keys while iterating over it directly, and how do you fix it safely?",
+    "reference": "Adding or deleting keys in a dict while iterating over it raises `RuntimeError: dictionary changed size during iteration` (because the dict's internal structure/size changes during iteration). Fix it by iterating over a snapshot copy of the keys (`for k in list(d.keys()):` or `for k in list(d):`), or by building a new dictionary / collecting keys to delete first and mutating afterward.",
+    "key_points": [
+      "Identifies `RuntimeError: dictionary changed size during iteration` when adding/removing keys during iteration",
+      "Provides a safe fix such as iterating over `list(d)` / `list(d.keys())`, collecting keys first, or using a dict comprehension"
+    ]
+  },
+  {
+    "id": 20,
+    "difficulty": "hard",
+    "category": "Edge cases and debugging",
+    "question": "Explain what happens in Python when a generator raises StopIteration inside another generator or async coroutine (PEP 479), why it was changed, and what edge case it prevents.",
+    "reference": "Since Python 3.7 (PEP 479), an unhandled `StopIteration` escaping from inside a generator or coroutine body is automatically converted into a `RuntimeError('generator raised StopIteration')`. Previously, an accidental `StopIteration` (for example, from an unguarded `next(it)` call inside a generator) would silently terminate the outer generator as if it had finished normally, masking bugs and truncating data silently.",
+    "key_points": [
+      "States that `StopIteration` escaping a generator/coroutine is converted into `RuntimeError` (PEP 479)",
+      "Explains why: previously it silently ended the outer generator instead of surfacing the error",
+      "Gives the edge case prevented (e.g., an unguarded `next()` inside a generator silently truncating iteration)"
+    ]
+  }
+]

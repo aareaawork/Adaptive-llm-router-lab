@@ -1,0 +1,258 @@
+[
+  {
+    "id": 1,
+    "difficulty": "hard",
+    "category": "Python coding and debugging",
+    "question": "What does the following Python code print, why does it behave that way, and how do you fix it so it prints [0, 2, 4, 6]?\n\nfuncs = [lambda x: i * x for i in range(4)]\nprint([f(2) for f in funcs])",
+    "reference": "It prints [6, 6, 6, 6]. Due to late binding in Python closures, each lambda captures the loop variable `i` by reference rather than its value at creation time. When the lambdas are called after the comprehension finishes, `i` is 3, so every lambda evaluates 3 * 2 = 6. To fix it, bind `i` as a default argument: `funcs = [lambda x, i=i: i * x for i in range(4)]` (or use `functools.partial`).",
+    "key_points": [
+      "States the exact output: [6, 6, 6, 6]",
+      "Explains late binding: the closure looks up `i` when called, not when defined",
+      "Notes that `i` equals 3 after the loop completes",
+      "Provides a working fix such as a default argument `lambda x, i=i: i * x` or `functools.partial`"
+    ]
+  },
+  {
+    "id": 2,
+    "difficulty": "very_hard",
+    "category": "Python coding and debugging",
+    "question": "Find all bugs in the following Python function intended to merge overlapping intervals and return them sorted by start time without mutating the caller's input, and provide a corrected version:\n\ndef merge_intervals(intervals):\n    intervals.sort()\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        last_start, last_end = merged[-1]\n        if start < last_end:\n            merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged",
+    "reference": "There are four bugs: (1) Empty input `[]` raises `IndexError` at `intervals[0]`; return `[]` if `not intervals`. (2) `start < last_end` misses touching intervals like `[1, 3]` and `[3, 5]`; it must be `start <= last_end`. (3) `merged[-1][1] = end` shrinks the merged interval when an interval is nested inside the previous one (e.g., `[1, 10]` then `[2, 5]`); it must be `max(last_end, end)`. (4) `intervals.sort()` mutates the caller's list in place and `merged = [intervals[0]]` aliases the first inner list, mutating it in place; use `sorted_intervals = sorted(intervals)` and initialize `merged = [list(sorted_intervals[0])]`.",
+    "key_points": [
+      "Identifies empty input IndexError on `intervals[0]`",
+      "Identifies boundary bug: `start < last_end` should be `start <= last_end` for touching intervals",
+      "Identifies nested interval bug: `merged[-1][1] = end` should use `max(last_end, end)`",
+      "Identifies input mutation/aliasing: `intervals.sort()` and `merged = [intervals[0]]` mutate caller data",
+      "Provides a corrected implementation handling all four issues"
+    ]
+  },
+  {
+    "id": 3,
+    "difficulty": "hard",
+    "category": "Python coding and debugging",
+    "question": "Write a Python decorator `retry(max_attempts=3, exceptions=(Exception,))` that retries a decorated function up to `max_attempts` times if it raises one of `exceptions`, preserves the wrapped function's `__name__` and `__doc__`, and re-raises the last exception if all attempts fail. Also state how invalid `max_attempts` (< 1) should be handled.",
+    "reference": "Validate `if max_attempts < 1: raise ValueError('max_attempts must be >= 1')`. Use a three-level parameterized decorator (`retry` -> `decorator` -> `wrapper`) decorated with `@functools.wraps(func)`. Inside `wrapper(*args, **kwargs)`, loop `for attempt in range(1, max_attempts + 1):` in a `try/except exceptions:` block, returning `func(*args, **kwargs)` on success, and on the last attempt (`attempt == max_attempts`) executing `raise` to re-raise the original exception with its traceback.",
+    "key_points": [
+      "Validates `max_attempts < 1` (e.g., raises `ValueError`) rather than silently returning `None`",
+      "Implements a proper parameterized decorator (3 nested levels: factory, decorator, wrapper)",
+      "Uses `@functools.wraps(func)` to preserve `__name__` and `__doc__`",
+      "Accepts `*args, **kwargs` and returns the wrapped function's return value on success",
+      "Catches only `exceptions` and re-raises the last exception when all attempts are exhausted"
+    ]
+  },
+  {
+    "id": 4,
+    "difficulty": "very_hard",
+    "category": "Python coding and debugging",
+    "question": "What does the following Python code print? Trace the exact order of `__init__` calls and explain why.\n\nclass A:\n    def __init__(self):\n        print(\"A\")\n\nclass B(A):\n    def __init__(self):\n        print(\"B\")\n        super().__init__()\n\nclass C(A):\n    def __init__(self):\n        print(\"C\")\n        super().__init__()\n\nclass D(B, C):\n    def __init__(self):\n        print(\"D\")\n        super().__init__()\n\nD()",
+    "reference": "It prints:\nD\nB\nC\nA\n\nUsing C3 linearization, `D.__mro__` is `(D, B, C, A, object)`. `super()` does not necessarily call the direct parent of the current class; it delegates to the next class in the runtime instance's MRO (`D.__mro__`). Thus `D.__init__` calls `B.__init__`, `B`'s `super().__init__()` calls `C.__init__` (next in `D`'s MRO after `B`), and `C`'s `super().__init__()` calls `A.__init__`, ensuring `A.__init__` runs exactly once.",
+    "key_points": [
+      "States the exact output order: D, B, C, A",
+      "Identifies `D`'s MRO as (D, B, C, A, object) via C3 linearization",
+      "Explains that `super()` delegates to the next class in `D`'s MRO, so `B` calls `C` rather than `A` directly",
+      "Notes that this cooperative `super()` pattern ensures `A.__init__` runs only once"
+    ]
+  },
+  {
+    "id": 5,
+    "difficulty": "hard",
+    "category": "DSA and algorithmic complexity",
+    "question": "A queue is implemented using two stacks: `inbox` (for `enqueue`) and `outbox` (for `dequeue`). Whenever `dequeue` is called and `outbox` is empty, all elements are popped from `inbox` and pushed onto `outbox`. Explain why both `enqueue` and `dequeue` run in O(1) amortized time, even though a single `dequeue` can take O(n) worst-case time.",
+    "reference": "Using the accounting (or potential) method: each element is pushed onto `inbox` once (on `enqueue`), moved from `inbox` to `outbox` at most once (popped from `inbox` and pushed onto `outbox`), and popped from `outbox` once (on `dequeue`). Thus every element incurs at most 4 (i.e., O(1)) stack operations over its entire lifetime. Across any sequence of m operations, total work is O(m), giving O(1) amortized time per operation despite an individual `dequeue` costing O(n) in the worst case.",
+    "key_points": [
+      "Acknowledges a single `dequeue` can be O(n) worst-case when `outbox` is empty and `inbox` has n items",
+      "Shows each element is pushed to `inbox` once, transferred to `outbox` at most once, and popped from `outbox` once",
+      "Concludes each element causes O(1) total stack operations over its lifetime",
+      "Demonstrates total cost over m operations is O(m), yielding O(1) amortized time per operation"
+    ]
+  },
+  {
+    "id": 6,
+    "difficulty": "very_hard",
+    "category": "DSA and algorithmic complexity",
+    "question": "In Floyd's cycle-finding algorithm (Tortoise and Hare) on a linked list, once the slow pointer (1 step/turn) and fast pointer (2 steps/turn) meet inside the cycle, why does resetting one pointer to the head and advancing both pointers 1 step at a time guarantee they meet at the exact entry node of the cycle? Give the algebraic proof.",
+    "reference": "Let L be the distance from the head to the cycle entry, k be the distance from the cycle entry to the meeting point, and C be the cycle length. When they meet, slow has traveled d = L + k steps and fast has traveled 2d = 2(L + k) steps. Since they are at the same node, the difference 2d - d = L + k must be a positive integer multiple of the cycle length: L + k = mC (for some integer m >= 1). Rearranging gives L = mC - k = (m - 1)C + (C - k). If one pointer starts at the head and travels L steps, it reaches the cycle entry. Simultaneously, the other pointer starts at the meeting point (k steps past the entry) and travels L = (m - 1)C + (C - k) steps: (C - k) steps complete the current cycle back to the entry, and (m - 1)C steps loop around the cycle (m - 1) times, landing at the exact cycle entry.",
+    "key_points": [
+      "Defines variables for head-to-entry distance (L), entry-to-meeting distance (k), and cycle length (C)",
+      "Establishes fast distance = 2 * slow distance, so (L + k) = mC for some integer m >= 1",
+      "Derives L = (m - 1)C + (C - k)",
+      "Explains why moving L steps from the meeting point reaches the cycle entry at the same time as moving L steps from the head"
+    ]
+  },
+  {
+    "id": 7,
+    "difficulty": "hard",
+    "category": "DSA and algorithmic complexity",
+    "question": "Why does bottom-up binary heap construction (`heapify`) on an unsorted array of n elements run in O(n) time rather than O(n log n) time, and what is the worst-case time complexity of building a heap by inserting n elements one by one from the top?",
+    "reference": "Top-down insertion of n elements one by one takes O(n log n) worst-case time because up to n/2 elements end up at the bottom levels and each may sift up Theta(log n) levels. Bottom-up `heapify` sifts nodes *down* starting from the last non-leaf: roughly n/2 leaves (height 0) do 0 work, n/4 nodes at height 1 do <= 1 swap, and in general at height h there are at most ceil(n / 2^(h+1)) nodes, each doing O(h) work. Total work is bounded by sum_{h=1}^{floor(log2 n)} (n / 2^(h+1)) * h <= (n/2) * sum_{h=1}^{infinity} h / 2^h = (n/2) * 2 = O(n).",
+    "key_points": [
+      "States top-down repeated insertion is O(n log n) worst-case",
+      "Explains bottom-up `heapify` sifts down, so leaves (half the nodes) do 0 work and most nodes have small height",
+      "Sets up the geometric-like sum over heights: sum of (nodes at height h) * h, approximately n * sum(h / 2^(h+1))",
+      "Shows the series sum_{h=1}^{infinity} h / 2^h converges to a constant (2), yielding O(n) total time"
+    ]
+  },
+  {
+    "id": 8,
+    "difficulty": "hard",
+    "category": "Multi-step logical reasoning",
+    "question": "Three people—Alice, Bob, and Carol—are each either a Knight (always tells the truth) or a Knave (always lies).\n- Alice says: \"Bob is a Knave.\"\n- Bob says: \"Alice and Carol are of the same type (both Knights or both Knaves).\"\n- Carol says: \"Bob is a Knight.\"\nDetermine the identity of each person and prove that your solution is unique.",
+    "reference": "Alice is a Knight, Bob is a Knave, and Carol is a Knave.\n\nProof of uniqueness by cases on Alice:\n- Case 1 (Alice is a Knight): Alice tells the truth, so Bob is a Knave. Bob lies, so Alice and Carol are of different types; since Alice is a Knight, Carol must be a Knave. Checking Carol: she says \"Bob is a Knight,\" which is false (Bob is a Knave), consistent with Carol being a Knave. All statements hold.\n- Case 2 (Alice is a Knave): Alice lies, so Bob is a Knight. Bob tells the truth, so Alice and Carol are of the same type; since Alice is a Knave, Carol must be a Knave. Checking Carol: she says \"Bob is a Knight,\" which is true, contradicting Carol being a Knave. Thus Case 2 is impossible.",
+    "key_points": [
+      "Correctly identifies: Alice = Knight, Bob = Knave, Carol = Knave",
+      "Verifies Case 1 (Alice = Knight) satisfies all three statements",
+      "Eliminates Case 2 (Alice = Knave) by showing Carol's statement creates a contradiction"
+    ]
+  },
+  {
+    "id": 9,
+    "difficulty": "very_hard",
+    "category": "Multi-step logical reasoning",
+    "question": "Five tasks (A, B, C, D, E) must be scheduled into slots 1 through 5, one task per slot, satisfying all six constraints:\n1. A must be immediately before B (slot(B) = slot(A) + 1).\n2. C cannot be in slot 1 or slot 5.\n3. D must be scheduled somewhere after B (slot(D) > slot(B)).\n4. E must be in either slot 1 or slot 5.\n5. C must be adjacent to E (|slot(C) - slot(E)| = 1).\n6. D cannot be in slot 3.\nFind the unique valid schedule from slot 1 to slot 5 and prove why no other schedule works.",
+    "reference": "The unique valid schedule is (1: E, 2: C, 3: A, 4: B, 5: D).\n\nProof: By constraint 4, E is in slot 1 or slot 5.\n- If E = 5: Constraint 5 forces C = 4 (which satisfies constraint 2). The remaining slots {1, 2, 3} must hold A, B, D. Constraints 1 and 3 require slot(A) < slot(B) < slot(D) with B = A + 1, which forces A = 1, B = 2, D = 3. However, this violates constraint 6 (D != 3).\n- If E = 1: Constraint 5 forces C = 2 (which satisfies constraint 2). The remaining slots {3, 4, 5} must hold A, B, D with A + 1 = B < D, forcing A = 3, B = 4, D = 5. This satisfies all six constraints.",
+    "key_points": [
+      "Gives the exact unique order: E, C, A, B, D (slots 1 to 5)",
+      "Tests both cases for E (slot 1 vs slot 5) and deduces C's forced position in each",
+      "Shows E = 5 forces D = 3, violating constraint 6",
+      "Verifies E = 1 forces A = 3, B = 4, D = 5 and satisfies all constraints"
+    ]
+  },
+  {
+    "id": 10,
+    "difficulty": "hard",
+    "category": "Multi-step logical reasoning",
+    "question": "You have 8 identical-looking balls: 7 have the exact same weight and 1 is slightly heavier. Using a standard two-pan balance scale at most twice, how can you guarantee finding the heavier ball? Describe every possible outcome branch.",
+    "reference": "Weighing 1: Place 3 balls on the left pan, 3 balls on the right pan, and leave 2 balls aside.\n- Outcome A (the two pans balance): The heavier ball is one of the 2 balls left aside. Weighing 2: weigh those 2 balls against each other (1 vs 1); the heavier pan holds the heavier ball.\n- Outcome B (one pan is heavier): The heavier ball is among the 3 balls on the heavier pan. Weighing 2: pick any 2 of those 3 balls and weigh them against each other (1 vs 1). If one pan is heavier, that ball is the heavier one; if they balance, the 3rd ball from that group (the one not weighed) is the heavier one.",
+    "key_points": [
+      "First weighing splits balls into 3 vs 3 with 2 set aside (not 4 vs 4)",
+      "Handles the balanced outcome by weighing the 2 remaining balls 1 vs 1",
+      "Handles the unbalanced outcome by taking the 3 balls from the heavier pan and weighing 1 vs 1 (with 1 set aside)",
+      "Explains how both sub-outcomes of the second weighing uniquely identify the heavier ball"
+    ]
+  },
+  {
+    "id": 11,
+    "difficulty": "very_hard",
+    "category": "Edge cases and tricky programming behavior",
+    "question": "What happens when you execute the following Python code, and why?\n\nt = (1, [2, 3])\ntry:\n    t[1] += [4]\nexcept TypeError as e:\n    print(\"Caught:\", e)\nprint(t)",
+    "reference": "It catches and prints `Caught: 'tuple' object does not support item assignment`, AND then prints `(1, [2, 3, 4])`—meaning the list inside the tuple was mutated despite the `TypeError`.\n\nWhy: Augmented assignment on a subscript (`t[1] += [4]`) executes in two steps: (1) `list.__iadd__` mutates `t[1]` in place by appending `4` and returns the same list reference; (2) Python then executes item assignment `t[1] = result` to store the returned reference back into the tuple, which raises `TypeError` because tuples are immutable. Because step 1 already succeeded, the mutation persists.",
+    "key_points": [
+      "States that a `TypeError` is caught ('tuple' object does not support item assignment)",
+      "States that `t` is still modified and prints `(1, [2, 3, 4])`",
+      "Explains the two-step execution of `t[1] += [4]`: in-place `__iadd__` mutates the list first, then tuple item assignment fails"
+    ]
+  },
+  {
+    "id": 12,
+    "difficulty": "hard",
+    "category": "Edge cases and tricky programming behavior",
+    "question": "Explain what each of the following three Python snippets evaluates to and why:\n1. `float('nan') == float('nan')`\n2. `x = float('nan'); x in [x]`\n3. `a = 256; b = 256; a is b` compared to `c = 257; d = 257; c is d` (in separate interactive REPL statements vs inside a single function).",
+    "reference": "1. `False`: Per IEEE 754 floating-point rules, `NaN` is never equal to anything, including itself.\n2. `True`: Python's sequence containment (`in`) checks object identity (`is`) before equality (`==`) for each element. Since `x is x` is `True`, it short-circuits and returns `True` without relying on `x == x`.\n3. `a is b` is always `True` because CPython caches small integers in `[-5, 256]`. For `257` (outside the cache), in separate REPL statements `c` and `d` are compiled separately and refer to two distinct `int` objects, so `c is d` is `False`; inside a single function/code block, CPython's compiler may fold/reuse identical constants in `co_consts`, making `c is d` `True`.",
+    "key_points": [
+      "Snippet 1 evaluates to `False` due to IEEE 754 `NaN` inequality semantics",
+      "Snippet 2 evaluates to `True` because list `in` checks identity (`is`) before equality (`==`)",
+      "Snippet 3 explains CPython small-int caching `[-5, 256]` making `256 is 256` `True`",
+      "Distinguishes separate REPL statements (`257` -> `False`) vs single compiled function/block (`257` -> `True` via constant folding/interning)"
+    ]
+  },
+  {
+    "id": 13,
+    "difficulty": "very_hard",
+    "category": "Edge cases and tricky programming behavior",
+    "question": "Suppose SQL table `A` has `id` values `(1, 2, 3)` and table `B` has `a_id` values `(1, NULL)`. What does `SELECT id FROM A WHERE id NOT IN (SELECT a_id FROM B);` return, and why? How should you rewrite the query to reliably return `(2, 3)`?",
+    "reference": "It returns 0 rows (an empty result set).\n\nWhy: SQL uses three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`). `id NOT IN (1, NULL)` expands to `id <> 1 AND id <> NULL`. For `id = 2` or `3`, `id <> 1` is `TRUE`, but `id <> NULL` evaluates to `UNKNOWN`. `TRUE AND UNKNOWN` evaluates to `UNKNOWN`, and `WHERE` only keeps rows where the predicate evaluates to `TRUE`.\n\nFix: Use `SELECT id FROM A WHERE NOT EXISTS (SELECT 1 FROM B WHERE B.a_id = A.id);` or filter nulls in the subquery: `WHERE id NOT IN (SELECT a_id FROM B WHERE a_id IS NOT NULL)`.",
+    "key_points": [
+      "States that the query returns 0 rows (empty set)",
+      "Explains SQL three-valued logic (`TRUE`, `FALSE`, `UNKNOWN`) where `x <> NULL` is `UNKNOWN`",
+      "Shows `TRUE AND UNKNOWN` evaluates to `UNKNOWN`, which `WHERE` filters out",
+      "Provides a correct rewrite using `NOT EXISTS` or `WHERE a_id IS NOT NULL`"
+    ]
+  },
+  {
+    "id": 14,
+    "difficulty": "hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "A medical test for a disease has 99% sensitivity (P(+ | D) = 0.99) and 95% specificity (P(- | not D) = 0.95). The disease prevalence in the population is 1% (P(D) = 0.01). If a randomly selected person tests positive, what is the exact probability that they actually have the disease? Express your answer as a simplified fraction and approximate percentage.",
+    "reference": "By Bayes' theorem:\n- P(+) = P(+ | D)P(D) + P(+ | not D)P(not D) = (0.99)(0.01) + (0.05)(0.99) = 0.0099 + 0.0495 = 0.0594.\n- P(D | +) = 0.0099 / 0.0594 = 99 / 594 = 1/6 (approx 16.67%).",
+    "key_points": [
+      "Correctly computes false positive rate P(+ | not D) = 1 - 0.95 = 0.05",
+      "Correctly applies Bayes' theorem / total probability: P(+) = 0.0099 + 0.0495 = 0.0594",
+      "States the exact simplified fraction 1/6 (and ~16.67%)"
+    ]
+  },
+  {
+    "id": 15,
+    "difficulty": "very_hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "You roll a fair 6-sided die repeatedly until you have seen all 6 faces at least once. What is the expected number of rolls required? Show the step-by-step derivation.",
+    "reference": "Using linearity of expectation (Coupon Collector's Problem): let X_i be the number of rolls needed to see the (i+1)-th distinct face after i distinct faces have already been seen (for i = 0, 1, ..., 5). On each roll in stage i, the probability of seeing a new face is (6 - i)/6, so X_i follows a Geometric((6 - i)/6) distribution with expected value E[X_i] = 6 / (6 - i).\n\nTotal expected rolls:\nE[X] = sum_{i=0}^{5} 6 / (6 - i) = 6 * (1/6 + 1/5 + 1/4 + 1/3 + 1/2 + 1) = 6 * (147/60) = 147/10 = 14.7 rolls.",
+    "key_points": [
+      "Decomposes total rolls into stages X_i for seeing each new distinct face",
+      "Identifies each stage as geometric with success probability (6 - i)/6 and mean 6 / (6 - i)",
+      "Applies linearity of expectation to sum 6/6 + 6/5 + 6/4 + 6/3 + 6/2 + 6/1",
+      "Arrives at the exact answer 14.7 (or 147/10)"
+    ]
+  },
+  {
+    "id": 16,
+    "difficulty": "hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "What is the remainder when 7^2025 is divided by 10? Show your reasoning.",
+    "reference": "Compute powers of 7 modulo 10:\n- 7^1 ≡ 7 (mod 10)\n- 7^2 = 49 ≡ 9 (mod 10)\n- 7^3 ≡ 9 * 7 = 63 ≡ 3 (mod 10)\n- 7^4 ≡ 3 * 7 = 21 ≡ 1 (mod 10)\nThe cycle length is 4 (equivalently, by Euler's totient theorem, phi(10) = 4 and gcd(7, 10) = 1, so 7^4 ≡ 1 mod 10). Since 2025 = 4 * 506 + 1, 2025 ≡ 1 (mod 4). Therefore, 7^2025 ≡ 7^1 ≡ 7 (mod 10). The remainder is 7.",
+    "key_points": [
+      "Finds the cycle of powers of 7 mod 10: (7, 9, 3, 1) of period 4",
+      "Computes 2025 mod 4 = 1 (since 2025 = 4 * 506 + 1)",
+      "Concludes 7^2025 ≡ 7^1 ≡ 7 (mod 10), so the remainder is 7"
+    ]
+  },
+  {
+    "id": 17,
+    "difficulty": "very_hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "How many non-negative integer solutions (x1, x2, x3) satisfy x1 + x2 + x3 = 10 with the constraints x1 <= 4 and x2 <= 4?",
+    "reference": "25 solutions.\n\nMethod 1 (Inclusion-Exclusion + Stars and Bars): Without upper bounds, there are C(10 + 3 - 1, 3 - 1) = C(12, 2) = 66 solutions. Solutions violating x1 <= 4 have x1 >= 5; substituting x1' = x1 - 5 >= 0 gives x1' + x2 + x3 = 5, which has C(7, 2) = 21 solutions. Similarly, x2 >= 5 gives C(7, 2) = 21 solutions. Solutions violating both (x1 >= 5 and x2 >= 5) give x1' + x2' + x3 = 0, which has C(2, 2) = 1 solution. By inclusion-exclusion: 66 - 21 - 21 + 1 = 25.\n\nMethod 2 (Direct observation): Since x1 in {0..4} and x2 in {0..4}, x1 + x2 <= 8 <= 10, so every one of the 5 * 5 = 25 pairs (x1, x2) uniquely determines a valid non-negative x3 = 10 - x1 - x2 >= 2.",
+    "key_points": [
+      "States the exact answer: 25",
+      "Provides a valid derivation (either inclusion-exclusion with stars-and-bars 66 - 21 - 21 + 1 = 25, or showing all 5 x 5 pairs (x1, x2) yield x3 >= 2)"
+    ]
+  },
+  {
+    "id": 18,
+    "difficulty": "hard",
+    "category": "Technical conceptual understanding",
+    "question": "In Transformer scaled dot-product attention, Attention(Q, K, V) = softmax((Q K^T) / sqrt(d_k)) V, why do we divide by sqrt(d_k) instead of not scaling at all or dividing by d_k?",
+    "reference": "If the components of query q and key k are independent random variables with mean 0 and variance 1, their dot product sum_{i=1}^{d_k} q_i * k_i has mean 0 and variance d_k (standard deviation sqrt(d_k)). Without scaling, as d_k grows large, the dot products grow large in magnitude, pushing the softmax function into regions where it saturates (near one-hot) and has extremely small gradients, hindering training. Dividing by sqrt(d_k) normalizes the variance of the logits back to 1. Dividing by d_k instead would shrink the variance to 1/d_k, collapsing logits toward 0 and making attention weights overly flat/uniform.",
+    "key_points": [
+      "Explains that the dot product of d_k unit-variance components has variance d_k (std dev sqrt(d_k))",
+      "Explains that unscaled large logits push softmax into saturation with vanishingly small gradients",
+      "Explains that dividing by sqrt(d_k) restores unit variance (variance = 1)",
+      "Explains why dividing by d_k would over-shrink variance to 1/d_k, making softmax too flat"
+    ]
+  },
+  {
+    "id": 19,
+    "difficulty": "very_hard",
+    "category": "Technical conceptual understanding",
+    "question": "Explain how Snapshot Isolation works in databases, describe a concrete 'write skew' anomaly that can occur under Snapshot Isolation even though it prevents dirty reads, non-repeatable reads, and phantom reads, and explain how Serializable Snapshot Isolation (SSI) prevents it.",
+    "reference": "Under Snapshot Isolation (SI), each transaction reads from a consistent snapshot taken at its start timestamp and only commits if no concurrent transaction has committed a write to any of the same items (first-committer-wins). While this prevents dirty reads, non-repeatable reads, and phantoms, it allows write skew: two concurrent transactions read an overlapping set of rows from the same snapshot, verify a shared invariant, and write to disjoint rows. Example: two on-call doctors check that >= 2 doctors are on call; both read the same snapshot showing 2 on-call doctors, and each updates their own distinct row to off-call. Because their write sets are disjoint, both commit, leaving 0 doctors on call. Serializable Snapshot Isolation (SSI) prevents this by tracking read-write antidependencies (SIREAD locks) across concurrent transactions and aborting a transaction when dangerous dependency structures (two consecutive rw-antidependencies forming a potential cycle) are detected.",
+    "key_points": [
+      "Explains Snapshot Isolation: reading from a consistent start-timestamp snapshot + first-committer-wins on write-write conflicts",
+      "Explains write skew: concurrent transactions read overlapping data to check an invariant and update disjoint rows",
+      "Gives a concrete valid example of write skew (e.g., on-call doctors or two accounts with a combined balance invariant)",
+      "Explains SSI prevents write skew by tracking rw-antidependencies (SIREAD locks) and aborting dangerous cycles"
+    ]
+  },
+  {
+    "id": 20,
+    "difficulty": "hard",
+    "category": "Technical conceptual understanding",
+    "question": "During autoregressive LLM inference, explain what the KV cache stores, why it is used, and why the prefill phase is typically compute-bound while the decode phase is typically memory-bandwidth-bound.",
+    "reference": "The KV cache stores the Key and Value projection tensors for all previously processed tokens at each attention layer. Without it, generating each new token would require recomputing K and V for the entire prefix, making per-step attention O(N^2) instead of O(N) for sequence length N (trading VRAM capacity for compute).\n\nPrefill processes all prompt tokens simultaneously in parallel, turning projections and attention into large matrix-matrix multiplications (GEMMs) with high arithmetic intensity (many FLOPs per byte loaded from memory), so it is compute-bound. Decode generates one token per step, performing matrix-vector multiplications (GEMVs) where all model weights and the growing KV cache must be streamed from HBM/VRAM for just a single token's output, resulting in low arithmetic intensity and making it memory-bandwidth-bound.",
+    "key_points": [
+      "Defines KV cache: stores Key and Value tensors of past tokens across layers",
+      "Explains purpose: avoids recomputing K/V for prior tokens at each step, trading memory for compute",
+      "Explains prefill is compute-bound due to parallel prompt processing with matrix-matrix multiplications (high arithmetic intensity)",
+      "Explains decode is memory-bandwidth-bound due to sequential 1-token-at-a-time matrix-vector ops streaming weights + KV cache (low arithmetic intensity)"
+    ]
+  }
+]

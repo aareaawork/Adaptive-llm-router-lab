@@ -1,0 +1,578 @@
+[
+  {
+    "id": 1,
+    "difficulty": "easy",
+    "category": "DSA and algorithmic reasoning",
+    "question": "What are the time and extra space complexities of checking whether an unsorted array of n integers contains any duplicate using a hash set, and how does this compare to sorting the array first?",
+    "reference": "Using a hash set takes O(n) expected time and O(n) extra space (each lookup/insertion is O(1) expected). Sorting first takes O(n log n) time and O(1) extra space if sorted in place with heapsort (or O(log n) to O(n) depending on the sorting algorithm, e.g., Timsort in Python uses O(n) worst-case auxiliary space). The hash set trades extra memory for faster expected time.",
+    "key_points": [
+      "States hash set approach is O(n) expected time and O(n) extra space",
+      "States sorting approach is O(n log n) time with lower extra space when using an in-place sort",
+      "Explains the time-vs-space trade-off clearly"
+    ]
+  },
+  {
+    "id": 2,
+    "difficulty": "medium",
+    "category": "DSA and algorithmic reasoning",
+    "question": "Why does Dijkstra's shortest-path algorithm fail on graphs with negative edge weights? Provide a minimal 3-node directed counterexample with explicit edge weights.",
+    "reference": "Dijkstra's algorithm greedily finalizes (marks as settled) the unvisited vertex with the smallest tentative distance, assuming any future path through other unvisited vertices can only be longer or equal. With negative edges, a longer path later can decrease a settled vertex's true shortest distance.\n\nMinimal 3-node counterexample from source A:\n- A -> B with weight 2\n- A -> C with weight 5\n- C -> B with weight -4\nDijkstra settles B first with distance 2, then visits C (distance 5) and misses or fails to update the shorter path A -> C -> B of total weight 5 + (-4) = 1.",
+    "key_points": [
+      "Explains Dijkstra's greedy assumption that settling a node guarantees its shortest path cannot be improved later",
+      "Provides a valid 3-node directed graph with explicit weights where Dijkstra produces a suboptimal distance",
+      "Shows both Dijkstra's wrong distance and the true shorter path through the negative edge"
+    ]
+  },
+  {
+    "id": 3,
+    "difficulty": "medium",
+    "category": "DSA and algorithmic reasoning",
+    "question": "A greedy coin-change algorithm always picks the largest coin less than or equal to the remaining amount. Give a coin denomination set and target amount where this greedy strategy fails to minimize the number of coins, and show both the greedy and optimal solutions.",
+    "reference": "Coin set: {1, 3, 4}, Target: 6.\n- Greedy solution: picks 4, then 1, then 1 -> 4 + 1 + 1 (3 coins).\n- Optimal solution: 3 + 3 (2 coins).\n(Any other valid counterexample such as {1, 3, 4} for 6 or {1, 5, 6, 9} for 11 is also valid.)",
+    "key_points": [
+      "Provides a valid coin set (including 1 so change is always possible) and target amount",
+      "Shows the greedy choice sequence and its coin count",
+      "Shows a strictly smaller coin count for the optimal solution"
+    ]
+  },
+  {
+    "id": 4,
+    "difficulty": "hard",
+    "category": "DSA and algorithmic reasoning",
+    "question": "Find all bugs in the following binary search intended to return the first index i where nums[i] >= target (or len(nums) if all elements are smaller). Give a concrete failing input for each bug and provide the fixed code:\n\ndef lower_bound(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi + 1) // 2\n        if nums[mid] >= target:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo",
+    "reference": "There are two bugs:\n1. Off-by-one midpoint rounding (`mid = (lo + hi + 1) // 2`): rounding up causes an infinite loop when `hi == lo + 1` and `nums[hi] >= target`, because `mid == hi` and `hi = mid` makes no progress (e.g., `nums = [1, 2], target = 2`). Fix: use `mid = (lo + hi) // 2`.\n2. Wrong upper bound (`hi = len(nums) - 1`): if all elements are `< target` (or `nums` is empty), the function cannot return `len(nums)` (e.g., `nums = [1, 2, 3], target = 5` returns `2` instead of `3`, and `nums = [], target = 5` returns `0` cleanly only by accident while non-empty fails). Fix: initialize `hi = len(nums)`.",
+    "key_points": [
+      "Identifies infinite loop from `mid = (lo + hi + 1) // 2` with `hi = mid` and gives a failing example (e.g., `[1, 2], target=2`)",
+      "Identifies wrong `hi = len(nums) - 1` preventing return of `len(nums)` when all elements < target",
+      "Provides corrected code using `lo, hi = 0, len(nums)` and `mid = (lo + hi) // 2`"
+    ]
+  },
+  {
+    "id": 5,
+    "difficulty": "hard",
+    "category": "DSA and algorithmic reasoning",
+    "question": "In a language with immutable strings (assuming no in-place buffer optimization), what is the worst-case time complexity of building a string of length n by running `s = s + ch` inside a loop n times, and why?",
+    "reference": "O(n^2) time. Because strings are immutable, each concatenation `s + ch` allocates a new string and copies all existing characters. On iteration k (from 1 to n), it copies k characters. Total work is 1 + 2 + ... + n = n(n + 1)/2 = Theta(n^2). Using a mutable buffer (e.g., `''.join(chars)` in Python or `StringBuilder` in Java) reduces this to O(n).",
+    "key_points": [
+      "States O(n^2) worst-case time complexity",
+      "Explains that immutability forces copying the growing prefix on each step (1 + 2 + ... + n = n(n+1)/2)",
+      "Mentions the O(n) alternative (list + join or mutable string builder)"
+    ]
+  },
+  {
+    "id": 6,
+    "difficulty": "very_hard",
+    "category": "DSA and algorithmic reasoning",
+    "question": "Prove that in any finite undirected graph (with no self-loops), the number of vertices with odd degree must be even.",
+    "reference": "By the Handshaking Lemma, the sum of all vertex degrees equals twice the number of edges: sum_{v in V} deg(v) = 2|E|, because every edge contributes 1 to the degree of each of its two endpoints. Therefore, the total degree sum is an even integer. Split the vertices into those with even degree (V_even) and those with odd degree (V_odd). The sum over V_even is even. Since (sum over V_even) + (sum over V_odd) = 2|E| is even, the sum over V_odd must also be even. A sum of odd integers is even if and only if there is an even number of terms, so |V_odd| is even.",
+    "key_points": [
+      "Applies the Handshaking Lemma: sum of degrees equals 2|E| (an even number)",
+      "Splits degree sum into even-degree vertices and odd-degree vertices",
+      "Concludes the sum of odd-degree vertices must be even, which requires an even count of odd-degree vertices"
+    ]
+  },
+  {
+    "id": 7,
+    "difficulty": "very_hard",
+    "category": "DSA and algorithmic reasoning",
+    "question": "Someone claims: 'You can always find the maximum non-empty subarray sum of an integer array in O(n) time using a sliding window that shrinks from the left to empty (sum 0) whenever the window sum becomes negative, updating `best = max(best, window_sum)` after shrinking.' Is this claim true? Explain the exact edge case where it fails and how to fix it.",
+    "reference": "The claim is false as stated. If all elements in the array are negative (e.g., `[-5, -2, -8]`), shrinking the window to empty whenever `window_sum < 0` sets `window_sum = 0`, and updating `best = max(best, window_sum)` afterward returns `0` (the sum of an empty subarray) instead of the true maximum non-empty subarray sum (`-2`).\n\nFix: Update `best = max(best, window_sum)` *before* resetting/shrinking a negative `window_sum` back to `0` (and initialize `best = nums[0]` or `-inf`), or equivalently use Kadane's recurrence `curr = max(x, curr + x); best = max(best, curr)`.",
+    "key_points": [
+      "Identifies the claim is false for all-negative arrays (e.g., `[-5, -2, -8]`)",
+      "Explains why: updating `best` after shrinking to an empty window yields `0` instead of the least negative element",
+      "Provides the fix: update `best` before resetting `window_sum < 0` to 0 (or use `curr = max(x, curr + x)`)"
+    ]
+  },
+  {
+    "id": 8,
+    "difficulty": "very_hard",
+    "category": "DSA and algorithmic reasoning",
+    "question": "Prove why any comparison-based sorting algorithm requires Omega(n log n) comparisons in the worst case for n distinct elements, and explain how counting sort achieves O(n + k) time without contradicting that lower bound.",
+    "reference": "Comparison lower bound: A comparison sort can be modeled as a binary decision tree where each internal node is a pairwise comparison (`a < b`) and each leaf is one of the n! possible permutations of n distinct elements. A binary tree of height h has at most 2^h leaves, so 2^h >= n!. Taking logs gives h >= log2(n!) = Omega(n log n) (e.g., via Stirling's approximation or n! >= (n/2)^(n/2)).\n\nCounting sort bypasses this bound because it does not rely solely on pairwise comparisons; it uses integer key values directly as array indices (random-access bucketing). Its O(n + k) complexity requires keys to be integers in a bounded range of size k.",
+    "key_points": [
+      "Models comparison sorting as a binary decision tree with n! leaves",
+      "Uses 2^h >= n! to derive worst-case height h >= log2(n!) = Omega(n log n)",
+      "Explains counting sort is non-comparison-based (indexes directly by key value) and requires bounded integer keys (range k)"
+    ]
+  },
+  {
+    "id": 9,
+    "difficulty": "easy",
+    "category": "Coding, debugging, and code tracing",
+    "question": "Write a Python function `is_anagram(a, b)` that returns True if strings `a` and `b` are anagrams (ignoring spaces and letter case) and False otherwise.",
+    "reference": "Normalize both strings by removing spaces and converting to lowercase (e.g., `clean_a = a.replace(' ', '').lower()`, `clean_b = b.replace(' ', '').lower()`), then compare character counts using `collections.Counter(clean_a) == collections.Counter(clean_b)` (O(n) time) or `sorted(clean_a) == sorted(clean_b)` (O(n log n) time).",
+    "key_points": [
+      "Normalizes case (e.g., `.lower()`) and removes spaces",
+      "Compares character frequencies (`Counter`) or sorted characters",
+      "Returns a boolean `True`/`False`"
+    ]
+  },
+  {
+    "id": 10,
+    "difficulty": "easy",
+    "category": "Coding, debugging, and code tracing",
+    "question": "What does `list(range(5, 0, -2))` evaluate to in Python, and why?",
+    "reference": "It evaluates to `[5, 3, 1]`. `range(start, stop, step)` starts at 5, steps by -2 (`5 -> 3 -> 1 -> -1`), and stops before reaching or passing `stop` (0), so `-1` is excluded.",
+    "key_points": [
+      "States the exact output `[5, 3, 1]`",
+      "Explains start=5, step=-2, and exclusive stop=0"
+    ]
+  },
+  {
+    "id": 11,
+    "difficulty": "medium",
+    "category": "Coding, debugging, and code tracing",
+    "question": "What does the following Python code print, why does it happen, and how do you fix it?\n\ngrid = [[0] * 3] * 3\ngrid[0][1] = 7\nprint(grid)",
+    "reference": "It prints `[[0, 7, 0], [0, 7, 0], [0, 7, 0]]`. Multiplying a list of lists (`[[0] * 3] * 3`) creates 3 references to the exact same inner list object, so mutating `grid[0][1]` mutates all three rows. Fix: use a list comprehension to create distinct inner lists: `grid = [[0] * 3 for _ in range(3)]`.",
+    "key_points": [
+      "States exact output: `[[0, 7, 0], [0, 7, 0], [0, 7, 0]]`",
+      "Explains `* 3` copies references to the same inner list object rather than making independent copies",
+      "Provides the fix `[[0] * 3 for _ in range(3)]`"
+    ]
+  },
+  {
+    "id": 12,
+    "difficulty": "medium",
+    "category": "Coding, debugging, and code tracing",
+    "question": "Find the bug in this Python function, trace its exact return value for `remove_evens([2, 4, 5, 6])`, and provide a corrected version:\n\ndef remove_evens(nums):\n    for x in nums:\n        if x % 2 == 0:\n            nums.remove(x)\n    return nums",
+    "reference": "Bug: Mutating a list while iterating forward over it causes elements to shift left, skipping the element immediately after each removed item.\n\nTrace for `[2, 4, 5, 6]`:\n- Index 0 (`2`) is even -> removed; list becomes `[4, 5, 6]`.\n- Iterator advances to index 1, which is now `5` (`4` was skipped!). `5` is odd.\n- Iterator advances to index 2 (`6`) -> removed; list becomes `[4, 5]`.\nIt wrongly returns `[4, 5]`.\n\nFix: return `[x for x in nums if x % 2 != 0]` (or if in-place mutation is required, `nums[:] = [x for x in nums if x % 2 != 0]` or iterate backward).",
+    "key_points": [
+      "Identifies the bug: mutating a list while iterating forward shifts indices and skips elements",
+      "Traces the exact wrong output `[4, 5]` for `[2, 4, 5, 6]`",
+      "Provides a valid fix (list comprehension, slice assignment `nums[:] = ...`, or reverse iteration)"
+    ]
+  },
+  {
+    "id": 13,
+    "difficulty": "hard",
+    "category": "Coding, debugging, and code tracing",
+    "question": "What does the following Python code print, and why?\n\nx = 10\ndef outer():\n    x = 20\n    def inner():\n        nonlocal x\n        x += 5\n    inner()\n    print(\"outer:\", x)\nouter()\nprint(\"global:\", x)",
+    "reference": "It prints:\nouter: 25\nglobal: 10\n\n`nonlocal x` inside `inner()` binds `x` to the nearest enclosing non-global function scope (`outer`'s local `x`), not the module-level global `x`. Therefore `x += 5` updates `outer`'s `x` from 20 to 25 while leaving global `x` unchanged at 10.",
+    "key_points": [
+      "States exact output: `outer: 25` and `global: 10`",
+      "Explains `nonlocal` binds to the enclosing function scope (`outer`), not the global scope"
+    ]
+  },
+  {
+    "id": 14,
+    "difficulty": "hard",
+    "category": "Coding, debugging, and code tracing",
+    "question": "What does the following Python code print, and why?\n\nnums = [1, 2, 3, 4]\nsq = (x * x for x in nums)\nnums = [10, 20]\nprint(list(sq))",
+    "reference": "It prints `[1, 4, 9, 16]`. In Python, a generator expression evaluates its outermost iterable expression (`nums`) immediately when the generator object is created, binding the iterator to the original list `[1, 2, 3, 4]`. Reassigning the variable name `nums` to a new list `[10, 20]` afterward does not change the list that `sq` is iterating over.",
+    "key_points": [
+      "States exact output: `[1, 4, 9, 16]`",
+      "Explains the outermost iterable in a generator expression is evaluated at creation time, so rebinding `nums` later has no effect"
+    ]
+  },
+  {
+    "id": 15,
+    "difficulty": "very_hard",
+    "category": "Coding, debugging, and code tracing",
+    "question": "Find all bugs in this Python function intended to return the second largest *distinct* integer in a list (or raise ValueError if fewer than two distinct integers exist), and provide a corrected version:\n\ndef second_largest(nums):\n    first = second = 0\n    for x in nums:\n        if x > first:\n            second = first\n            first = x\n    return second",
+    "reference": "There are three bugs:\n1. Initializing `first = second = 0` fails when all or most elements are negative (e.g., `[-10, -5, -2]` returns `0` instead of `-5`) or when the second largest is negative (`[5, -1]` returns `0`). Fix: initialize `first = second = float('-inf')` (or `None`).\n2. Missing `elif first > x > second: second = x`: when `x` is strictly between `second` and `first` (e.g., `[10, 5]`), `x > first` is False, so `second` is never updated to `5`.\n3. No validation for fewer than 2 distinct elements (e.g., `[]`, `[5]`, or `[5, 5]`): it silently returns `0` instead of raising `ValueError`. Fix: check `if second == float('-inf'): raise ValueError(...)`.",
+    "key_points": [
+      "Identifies `first = second = 0` fails on negative numbers",
+      "Identifies missing `elif first > x > second` (or `x != first and x > second`) branch when `x < first`",
+      "Identifies missing check/ValueError when fewer than 2 distinct elements exist",
+      "Provides a corrected implementation handling all three issues"
+    ]
+  },
+  {
+    "id": 16,
+    "difficulty": "very_hard",
+    "category": "Coding, debugging, and code tracing",
+    "question": "Trace the exact output of the following Python code and explain the control-flow rules:\n\ndef test(flag):\n    log = []\n    try:\n        log.append(\"try\")\n        if flag:\n            raise ValueError(\"boom\")\n        return \"from_try\"\n    except ValueError:\n        log.append(\"except\")\n        return \"from_except\"\n    else:\n        log.append(\"else\")\n    finally:\n        log.append(\"finally\")\n        print(log)\n\nprint(\"res:\", test(False))\nprint(\"res:\", test(True))",
+    "reference": "Exact output:\n['try', 'finally']\nres: from_try\n['try', 'except', 'finally']\nres: from_except\n\nControl flow: When `flag=False`, `return \"from_try\"` in `try` skips the `else` block (since `else` only runs if `try` finishes normally without returning/raising), executes `finally` before returning, and returns `\"from_try\"`. When `flag=True`, `ValueError` jumps to `except`, `return \"from_except\"` triggers `finally` before returning, and returns `\"from_except\"`.",
+    "key_points": [
+      "States exact 4 lines of output in order",
+      "Explains `else` is skipped when `try` executes `return`",
+      "Explains `finally` always runs before `return` leaves the function in both cases"
+    ]
+  },
+  {
+    "id": 17,
+    "difficulty": "easy",
+    "category": "Multi-step logical reasoning",
+    "question": "Premise 1: All roses are flowers. Premise 2: Some flowers fade quickly. Does it logically follow that some roses fade quickly? Explain why or why not.",
+    "reference": "No, it does not logically follow. All roses are a subset of flowers, and some subset of flowers fades quickly, but those two subsets do not have to overlap—all quickly-fading flowers could be non-rose flowers (e.g., daisies or tulips).",
+    "key_points": [
+      "States No, it does not follow",
+      "Explains the subset of flowers that fade quickly might contain no roses"
+    ]
+  },
+  {
+    "id": 18,
+    "difficulty": "easy",
+    "category": "Multi-step logical reasoning",
+    "question": "Four runners (A, B, C, D) finish a race with no ties. A finishes before B. C finishes after D. B finishes before D. What is the unique finishing order from 1st to 4th?",
+    "reference": "1st: A, 2nd: B, 3rd: D, 4th: C (A < B < D < C).",
+    "key_points": [
+      "States the unique order A, B, D, C from 1st to 4th"
+    ]
+  },
+  {
+    "id": 19,
+    "difficulty": "medium",
+    "category": "Multi-step logical reasoning",
+    "question": "A single-elimination tournament has 37 players (each match has 2 players, no ties, and the loser is eliminated). How many matches are played in total to crown the champion, and why?",
+    "reference": "36 matches. Every match eliminates exactly 1 player. To go from 37 players down to 1 champion, exactly 37 - 1 = 36 players must be eliminated, requiring 36 matches regardless of how byes are structured.",
+    "key_points": [
+      "States 36 matches",
+      "Explains that each match eliminates 1 player, so 36 eliminations are needed for 37 players"
+    ]
+  },
+  {
+    "id": 20,
+    "difficulty": "medium",
+    "category": "Multi-step logical reasoning",
+    "question": "Five colleagues (P, Q, R, S, T) sit in a row of 5 seats numbered 1 to 5. P sits in seat 1. Q sits somewhere to the right of R. S sits next to T. Can you uniquely determine who sits in seat 5? Explain why or what information is missing.",
+    "reference": "No, there is insufficient information to uniquely determine who sits in seat 5. Multiple valid arrangements exist with different people in seat 5, for example:\n- (1: P, 2: R, 3: Q, 4: S, 5: T) -> T is in seat 5\n- (1: P, 2: S, 3: T, 4: R, 5: Q) -> Q is in seat 5\nAdditional constraints fixing Q relative to S/T or fixing S/T's seats would be needed.",
+    "key_points": [
+      "States that seat 5 cannot be uniquely determined (insufficient information)",
+      "Gives at least two valid arrangements placing different people in seat 5 (e.g., T vs Q)"
+    ]
+  },
+  {
+    "id": 21,
+    "difficulty": "hard",
+    "category": "Multi-step logical reasoning",
+    "question": "Three people (X, Y, Z) are each either a Truth-teller (always tells the truth) or a Liar (always lies).\n- X says: 'Y is a Liar.'\n- Y says: 'Z is a Liar.'\n- Z says: 'X and Y are both Liars.'\nDetermine each person's identity and prove your answer is unique.",
+    "reference": "X is a Liar, Y is a Truth-teller, and Z is a Liar.\n\nProof by cases on X:\n- Case 1 (X is a Truth-teller): X tells the truth, so Y is a Liar. Y lies, so Z is a Truth-teller. Z must tell the truth, but Z says 'X and Y are both Liars', which is false since X is a Truth-teller -> contradiction.\n- Case 2 (X is a Liar): X lies, so Y is a Truth-teller. Y tells the truth, so Z is a Liar. Z says 'X and Y are both Liars', which is false because Y is a Truth-teller -> consistent with Z being a Liar.",
+    "key_points": [
+      "Identifies X = Liar, Y = Truth-teller, Z = Liar",
+      "Eliminates X = Truth-teller via contradiction on Z's statement",
+      "Verifies X = Liar satisfies all three statements"
+    ]
+  },
+  {
+    "id": 22,
+    "difficulty": "hard",
+    "category": "Multi-step logical reasoning",
+    "question": "Four suspects (Amy, Ben, Cara, Dan) are questioned. Exactly one of them is guilty, and exactly one of the following four statements is true:\n- Amy: 'Ben did it.'\n- Ben: 'Dan did it.'\n- Cara: 'I did not do it.'\n- Dan: 'Ben is lying.'\nWho is guilty, and how do you prove it?",
+    "reference": "Cara is guilty.\n\nProof: Ben ('Dan did it') and Dan ('Ben is lying') are logical negations of each other, so exactly one of Ben's and Dan's statements is true. Since only one of the four statements is true overall, both Amy's statement and Cara's statement must be false. Because Cara says 'I did not do it' and that statement is false, Cara must be guilty. (Checking: Amy=False, Ben=False, Cara=False, Dan=True—exactly one true statement.)",
+    "key_points": [
+      "Identifies Cara as guilty",
+      "Recognizes Ben and Dan contradict each other, so the single true statement is one of theirs",
+      "Deduces Cara's statement must be false, proving Cara is guilty"
+    ]
+  },
+  {
+    "id": 23,
+    "difficulty": "very_hard",
+    "category": "Multi-step logical reasoning",
+    "question": "A snail is at the bottom of a 30-meter well. Each day it climbs up 3 meters, and each night it slides down 2 meters. Someone argues: 'Its net progress is 1 meter per day, so it takes 30 days to reach the top.' Is this reasoning correct? On which day does it actually reach the top?",
+    "reference": "The reasoning is incorrect because it ignores the boundary condition: once the snail reaches 30 meters during the day, it has exited the well and does not slide back that night. At the end of Day 27 (after sliding down 2m), it is at 27 meters. On Day 28, it climbs 3 meters from 27m to 30m and reaches the top. So it takes 28 days, not 30.",
+    "key_points": [
+      "Identifies the flaw: once the snail reaches 30m during a day's climb, it does not slide back",
+      "States the exact answer: Day 28 (27m at end of Day 27 + 3m climb on Day 28)"
+    ]
+  },
+  {
+    "id": 24,
+    "difficulty": "very_hard",
+    "category": "Multi-step logical reasoning",
+    "question": "Six people (A, B, C, D, E, F) sit in a row of seats numbered 1 to 6 from left to right, satisfying all six constraints:\n1. A sits immediately to the left of B (seat(B) = seat(A) + 1), and A is not in seat 1 or 6.\n2. C sits at one of the ends (seat 1 or seat 6).\n3. D sits strictly between C and E.\n4. F sits immediately to the right of D (seat(F) = seat(D) + 1).\n5. E is not in seat 6, and A sits to the right of F (seat(A) > seat(F)).\n6. B does not sit next to C.\nDetermine the unique seating order from seat 1 to seat 6.",
+    "reference": "Seat 1: C, Seat 2: D, Seat 3: F, Seat 4: E, Seat 5: A, Seat 6: B (C, D, F, E, A, B).\n\nDerivation:\n- By (1) and (5), D, F, A, B must satisfy D + 1 = F < A and A + 1 = B.\n- By (2), C is in seat 1 or 6.\n- If C = 6: By (3), E < D < C, and since E != 6 and D < F < A < B < 6, the only order fitting 6 seats is (E=1, D=2, F=3, A=4, B=5, C=6). However, B=5 is next to C=6, violating (6).\n- If C = 1: By (3), C < D < E. Since D + 1 = F < A and A + 1 = B, F must be before A and E cannot be 6, forcing (C=1, D=2, F=3, E=4, A=5, B=6), which satisfies all six constraints.",
+    "key_points": [
+      "States the unique order from seat 1 to 6: C, D, F, E, A, B",
+      "Tests both end positions for C (seat 1 vs seat 6) and eliminates C = 6 using constraint 6 (B next to C)",
+      "Verifies C = 1 forces D=2, F=3, E=4, A=5, B=6"
+    ]
+  },
+  {
+    "id": 25,
+    "difficulty": "easy",
+    "category": "Mathematical reasoning and probability",
+    "question": "A store increases the price of a $100 jacket by 20%, and then discounts the new price by 20%. What is the final price?",
+    "reference": "$96. After a 20% increase: $100 * 1.20 = $120. After a 20% discount on $120: $120 * 0.80 = $96.",
+    "key_points": [
+      "States the final price is $96 (not $100)"
+    ]
+  },
+  {
+    "id": 26,
+    "difficulty": "easy",
+    "category": "Mathematical reasoning and probability",
+    "question": "If you roll two fair 6-sided dice, what is the probability that the sum of the two dice is 7?",
+    "reference": "1/6 (or 6/36). Out of 36 equally likely ordered pairs, 6 sum to 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).",
+    "key_points": [
+      "States 1/6 (or 6/36)"
+    ]
+  },
+  {
+    "id": 27,
+    "difficulty": "medium",
+    "category": "Mathematical reasoning and probability",
+    "question": "A fair coin is flipped 3 times. Given that at least one flip is Heads, what is the probability that all 3 flips are Heads?",
+    "reference": "1/7. There are 2^3 = 8 equally likely outcomes, 7 of which have at least one Head (all except TTT). Only 1 outcome (HHH) has all 3 Heads, so P(HHH | >= 1 H) = 1/7.",
+    "key_points": [
+      "Excludes TTT to get 7 outcomes in the conditioned sample space",
+      "States the exact probability 1/7"
+    ]
+  },
+  {
+    "id": 28,
+    "difficulty": "medium",
+    "category": "Mathematical reasoning and probability",
+    "question": "How many trailing zeros does 100! (100 factorial) have in base 10, and why?",
+    "reference": "24 trailing zeros. Each trailing zero comes from a factor of 10 = 2 * 5. Since factors of 2 are more abundant than factors of 5 in 100!, the number of trailing zeros equals the exponent of 5 in 100!: floor(100/5) + floor(100/25) = 20 + 4 = 24.",
+    "key_points": [
+      "Counts factors of 5 (Legendre's formula): floor(100/5) + floor(100/25) = 20 + 4",
+      "States the exact answer 24"
+    ]
+  },
+  {
+    "id": 29,
+    "difficulty": "hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "Two cards are drawn at random without replacement from a standard 52-card deck. What is the exact probability that both cards are Aces? Express your answer as a simplified fraction.",
+    "reference": "1/221. P(1st Ace) = 4/52 = 1/13. Given the first was an Ace, 3 Aces remain out of 51 cards, so P(2nd Ace | 1st Ace) = 3/51 = 1/17. Total probability = (1/13) * (1/17) = 1/221.",
+    "key_points": [
+      "Accounts for drawing without replacement: (4/52) * (3/51)",
+      "Simplifies to 1/221"
+    ]
+  },
+  {
+    "id": 30,
+    "difficulty": "hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "Three identical boxes each contain 2 coins: Box 1 has 2 gold coins, Box 2 has 2 silver coins, and Box 3 has 1 gold and 1 silver coin. You pick a box uniformly at random and draw 1 coin from it, which is gold. What is the probability that the other coin in the same box is also gold?",
+    "reference": "2/3. There are 3 equally likely gold coins you could have drawn: two from Box 1 (GG) and one from Box 3 (GS). In 2 of those 3 cases, the other coin in the box is also gold, so P(Box 1 | drew gold) = 2/3 (not 1/2).",
+    "key_points": [
+      "Conditions on the 3 equally likely gold coins (or applies Bayes' theorem correctly)",
+      "States the exact probability 2/3 (avoiding the 1/2 trap)"
+    ]
+  },
+  {
+    "id": 31,
+    "difficulty": "very_hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "In IEEE 754 double-precision floating-point arithmetic (standard Python `float`), what does `(1e16 + 1.0) - 1e16` evaluate to, and why?",
+    "reference": "It evaluates to `0.0`. IEEE 754 binary64 has 53 bits of significand precision (2^53 ≈ 9.007e15). Because 1e16 > 2^53, the spacing (ULP) between consecutive representable floats around 1e16 is 2.0. Adding 1.0 to 1e16 falls halfway between 1e16 and 1e16 + 2.0, and IEEE 754 round-to-nearest-even rounds 1e16 + 1.0 back to 1e16, so subtracting 1e16 yields 0.0.",
+    "key_points": [
+      "States the exact result `0.0`",
+      "Explains IEEE 754 binary64 has 53 bits of precision (2^53 ≈ 9e15), so ULP at 1e16 is 2.0",
+      "Explains 1.0 is lost to rounding when added to 1e16"
+    ]
+  },
+  {
+    "id": 32,
+    "difficulty": "very_hard",
+    "category": "Mathematical reasoning and probability",
+    "question": "You flip a fair coin repeatedly until you observe two consecutive Heads (HH). What is the expected number of flips required? Show the derivation.",
+    "reference": "6 flips.\n\nDerivation via states: Let E be the expected remaining flips from the start, and E_H be the expected remaining flips after just flipping one Head.\n1. E = 1 + (1/2)E_H + (1/2)E  ->  (1/2)E = 1 + (1/2)E_H  ->  E = 2 + E_H.\n2. E_H = 1 + (1/2)(0) + (1/2)E  (if H, done in 0 more flips; if T, reset to start E).\nSubstitute (2) into (1): E = 2 + 1 + (1/2)E  ->  (1/2)E = 3  ->  E = 6.",
+    "key_points": [
+      "Sets up recurrence/Markov states for start (E) and one-Head-seen (E_H)",
+      "Correctly resets to E on Tails after one Head",
+      "Solves to the exact answer 6 flips"
+    ]
+  },
+  {
+    "id": 33,
+    "difficulty": "easy",
+    "category": "Database, concurrency, and distributed systems",
+    "question": "In SQL, what is the difference between `WHERE` and `HAVING`?",
+    "reference": "`WHERE` filters individual rows before `GROUP BY` aggregation occurs and cannot reference aggregate functions (like `COUNT` or `SUM`). `HAVING` filters groups after `GROUP BY` aggregation and can reference aggregate functions.",
+    "key_points": [
+      "Explains `WHERE` filters rows before grouping/aggregation",
+      "Explains `HAVING` filters groups after `GROUP BY` (and can use aggregate functions)"
+    ]
+  },
+  {
+    "id": 34,
+    "difficulty": "medium",
+    "category": "Database, concurrency, and distributed systems",
+    "question": "Describe the 'lost update' anomaly in concurrent database transactions, and explain how both optimistic locking (version numbers) and pessimistic locking (`SELECT ... FOR UPDATE`) prevent it.",
+    "reference": "A lost update occurs when two concurrent transactions both read the same row's value (e.g., balance = 100), compute updates based on that read (e.g., +20 and -10), and write back (120, then 90), causing the first transaction's update to be silently overwritten.\n- Pessimistic locking (`SELECT ... FOR UPDATE`) acquires an exclusive row lock on read, forcing the second transaction to wait until the first commits.\n- Optimistic locking includes a version/timestamp column in the `WHERE` clause (`UPDATE ... SET balance = 120, version = version + 1 WHERE id = 1 AND version = 5`); the second transaction sees 0 affected rows and retries.",
+    "key_points": [
+      "Explains lost update: two transactions read the same value and overwrite each other's changes",
+      "Explains `SELECT ... FOR UPDATE` blocks concurrent writers via row locking",
+      "Explains optimistic locking detects conflicts at update time via a version check"
+    ]
+  },
+  {
+    "id": 35,
+    "difficulty": "hard",
+    "category": "Database, concurrency, and distributed systems",
+    "question": "What is the ABA problem in lock-free concurrent programming using Compare-And-Swap (CAS), how can it corrupt a lock-free stack, and how do version tags (tagged pointers) solve it?",
+    "reference": "The ABA problem occurs when Thread 1 reads shared location `head = A` (and reads `A.next = B`), gets preempted, and Thread 2 pops `A`, pops `B` (freeing or reusing `B`), and pushes `A` back onto the stack so `head` is `A` again. Thread 1 resumes and executes `CAS(&head, A, B)`: since `head == A`, CAS succeeds—even though `B` was already popped/freed, corrupting the stack.\n\nSolution: Attach a monotonically increasing version counter to the pointer (tagged pointer / double-width CAS `(ptr, version)`). Even if `A` is pushed back, its version increments (`(A, 2) != (A, 1)`), so Thread 1's CAS fails.",
+    "key_points": [
+      "Defines ABA: value changes A -> B -> A between read and CAS, fooling CAS",
+      "Explains stack corruption (e.g., `head` set to stale/freed `B`)",
+      "Explains tagged pointers / version counters make each modification distinguishable in CAS"
+    ]
+  },
+  {
+    "id": 36,
+    "difficulty": "hard",
+    "category": "Database, concurrency, and distributed systems",
+    "question": "A web API runs two instances behind a round-robin load balancer and stores user login sessions in each instance's local in-memory dictionary. What failure occurs for users, and what are two standard architectural ways to fix it?",
+    "reference": "Failure: When a user logs in on Instance 1, their session exists only in Instance 1's memory. On their next request, the round-robin load balancer routes them to Instance 2, which has no record of the session and treats them as logged out.\n\nTwo standard fixes:\n1. External shared session store (e.g., Redis/database) accessible by all instances.\n2. Stateless signed/encrypted session tokens (e.g., JWT or signed cookies) verified independently by any instance.\n(Sticky sessions on the load balancer is a partial mitigation, though it still loses sessions if an instance restarts.)",
+    "key_points": [
+      "Explains users appear logged out / lose session state when routed to the other instance",
+      "Provides two valid architectural fixes (e.g., shared external store like Redis, stateless signed tokens/JWT, or sticky sessions with caveats)"
+    ]
+  },
+  {
+    "id": 37,
+    "difficulty": "very_hard",
+    "category": "Database, concurrency, and distributed systems",
+    "question": "In an at-least-once message queue (such as SQS or Kafka), a consumer processes a payment message, commits the database update, and crashes *before* acknowledging the message. What happens on recovery, and how does an idempotency key stored in the database prevent double-charging?",
+    "reference": "On recovery, the queue redelivers the unacknowledged message, so a naive consumer would process the payment a second time (double-charging).\n\nIdempotency key solution: Each message carries a unique `idempotency_key`. Inside the same database transaction as the payment/balance update, the consumer inserts `idempotency_key` into a table with a `UNIQUE` constraint (or checks it atomically). On redelivery, the `INSERT` fails with a unique-constraint violation (or `ON CONFLICT DO NOTHING` affects 0 rows), so the consumer rolls back/skips the side effect and safely acknowledges the message.",
+    "key_points": [
+      "Explains the queue redelivers the message, risking duplicate processing",
+      "Explains storing the idempotency key in the *same* atomic DB transaction as the business update (with a UNIQUE constraint)",
+      "Explains that on retry, the duplicate key is detected and the consumer safely acks without re-applying the charge"
+    ]
+  },
+  {
+    "id": 38,
+    "difficulty": "very_hard",
+    "category": "Database, concurrency, and distributed systems",
+    "question": "Why is Two-Phase Commit (2PC) called a blocking protocol? Describe the exact failure state in which participants must hold locks indefinitely, and explain how replicating the coordinator with Raft/Paxos mitigates this.",
+    "reference": "2PC is blocking because if a participant votes YES in Phase 1 (Prepare) and then the coordinator crashes *before* sending the Phase 2 decision (Commit/Abort), the participant cannot unilaterally commit or abort—other participants might have received the opposite decision or the coordinator may have decided either way. Thus, prepared participants must hold locks indefinitely until the coordinator recovers.\n\nReplicating the coordinator's decision log using Raft/Paxos ensures that if the leader coordinator crashes, a new leader with the same committed decision state is elected automatically and can finish broadcasting Phase 2.",
+    "key_points": [
+      "Identifies the exact blocking window: participant voted YES (prepared), then coordinator crashes before Phase 2 decision arrives",
+      "Explains why the participant cannot safely decide alone (risk of split commit/abort)",
+      "Explains Raft/Paxos replicates coordinator state so a failover leader can complete Phase 2"
+    ]
+  },
+  {
+    "id": 39,
+    "difficulty": "easy",
+    "category": "Edge cases and problem-solving",
+    "question": "What happens when you run `int(\"3.14\")` in Python, and why?",
+    "reference": "It raises `ValueError: invalid literal for int() with base 10: '3.14'`. Python's `int()` parses string representations of integers (base 10 by default), not floating-point strings. To convert `'3.14'` to `3`, convert to float first: `int(float('3.14'))`.",
+    "key_points": [
+      "States it raises `ValueError`",
+      "Explains `int()` only parses integer strings, not decimal/float strings (use `int(float('3.14'))`)"
+    ]
+  },
+  {
+    "id": 40,
+    "difficulty": "medium",
+    "category": "Edge cases and problem-solving",
+    "question": "Why does `0.1 + 0.2 == 0.3` evaluate to False in Python, and when should you use `decimal.Decimal` versus `math.isclose()`?",
+    "reference": "In binary floating-point (IEEE 754), 0.1, 0.2, and 0.3 are non-terminating binary fractions, so their stored binary approximations round slightly; `0.1 + 0.2` produces `0.30000000000000004`, which is not bitwise equal to `0.3`.\n- Use `math.isclose()` for scientific/approximate floating-point comparisons where small rounding tolerance is expected.\n- Use `decimal.Decimal` (initialized from strings, e.g., `Decimal('0.1')`) for exact base-10 arithmetic such as financial/currency calculations.",
+    "key_points": [
+      "Explains 0.1 and 0.2 cannot be represented exactly in binary floating-point",
+      "Recommends `math.isclose()` for approximate float comparisons",
+      "Recommends `decimal.Decimal` (from strings) for exact base-10/financial math"
+    ]
+  },
+  {
+    "id": 41,
+    "difficulty": "medium",
+    "category": "Edge cases and problem-solving",
+    "question": "A REST endpoint `GET /orders?limit=20` responds in 120ms, while `GET /orders?limit=2000` times out after 30s. Can you conclude from these two timings alone whether the bottleneck is a missing database index, N+1 queries, or JSON serialization? Explain what diagnostic data is missing.",
+    "reference": "No, there is insufficient information to isolate the root cause from total response time alone. A 100x increase in `limit` could trigger N+1 queries (2,001 round trips instead of 21), a query planner switch from an index scan to a sequential scan, or slow ORM/JSON serialization of large nested payloads. You need breakdowns such as DB query count & `EXPLAIN ANALYZE`, application profiling (DB time vs. serialization time), and payload size.",
+    "key_points": [
+      "States you cannot determine the root cause from those timings alone",
+      "Explains multiple causes (N+1 queries, plan flip/missing index, serialization) scale poorly with `limit`",
+      "Lists missing diagnostics (query count, `EXPLAIN ANALYZE`, DB vs. app time profiling)"
+    ]
+  },
+  {
+    "id": 42,
+    "difficulty": "hard",
+    "category": "Edge cases and problem-solving",
+    "question": "A feed API uses `SELECT * FROM posts ORDER BY created_at DESC LIMIT 10 OFFSET 20` for pagination. Describe two distinct edge cases that cause duplicate or skipped posts, and explain how keyset (cursor) pagination with `(created_at, id)` solves both.",
+    "reference": "Edge case 1 (Concurrent inserts): If new posts are inserted at the top while a user moves from page 2 to page 3, `OFFSET 20` shifts and repeats posts the user already saw on page 2 (and concurrent deletes cause posts to be skipped).\nEdge case 2 (Duplicate timestamps): If multiple posts share the exact same `created_at`, `ORDER BY created_at DESC` has an arbitrary tie-breaking order across queries, causing duplicates or omissions across pages.\n\nKeyset fix: Order deterministically by `(created_at DESC, id DESC)` and filter with `WHERE (created_at, id) < (last_created_at, last_id) LIMIT 10`. A unique tie-breaker (`id`) makes ordering deterministic, and anchoring on the last seen cursor prevents new inserts from shifting subsequent pages.",
+    "key_points": [
+      "Identifies offset drift (concurrent inserts/deletes causing duplicates or skipped rows)",
+      "Identifies non-deterministic ordering when `created_at` has ties",
+      "Explains keyset/cursor pagination using `(created_at, id)` as a deterministic anchor"
+    ]
+  },
+  {
+    "id": 43,
+    "difficulty": "very_hard",
+    "category": "Edge cases and problem-solving",
+    "question": "A developer writes `is_leap = (year % 4 == 0)` to test for leap years. For which exact years between 1800 and 2200 (inclusive) does this formula return the wrong answer, and what is the complete Gregorian leap-year rule?",
+    "reference": "It returns the wrong answer (`True` instead of `False`) for 4 years: 1800, 1900, 2100, and 2200. (2000 is divisible by 400, so `True` is correct.)\n\nGregorian rule: A year is a leap year if it is divisible by 4, EXCEPT century years (divisible by 100) are not leap years unless they are also divisible by 400: `(year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)`.",
+    "key_points": [
+      "Lists the exact 4 failing years: 1800, 1900, 2100, 2200 (and does not include 2000)",
+      "States the complete Gregorian rule (divisible by 4, not by 100 unless also by 400)"
+    ]
+  },
+  {
+    "id": 44,
+    "difficulty": "very_hard",
+    "category": "Edge cases and problem-solving",
+    "question": "A service uses cache-aside caching in Redis with a 15-minute TTL for `get_user_role(user_id)`, and deletes the Redis key whenever `update_user_role(user_id, new_role)` updates the database. Describe the exact interleaving of two concurrent requests that can still leave stale data in Redis for up to 15 minutes.",
+    "reference": "Read-miss vs. write race interleaving:\n1. Request A (read) gets a cache miss in Redis and reads the old role `\"viewer\"` from the database.\n2. Before Request A writes to Redis, Request B (write) updates the database to `\"admin\"` and deletes the Redis key (a no-op since the key isn't there yet).\n3. Request A resumes and executes `SET user_role:1 \"viewer\" EX 900` in Redis.\nNow the DB has `\"admin\"`, while Redis holds stale `\"viewer\"` until the 15-minute TTL expires.",
+    "key_points": [
+      "Shows Request A (read miss) reading old DB value before Request B writes",
+      "Shows Request B updating DB and deleting/invalidating the cache key",
+      "Shows Request A subsequently writing the stale old value into Redis"
+    ]
+  },
+  {
+    "id": 45,
+    "difficulty": "easy",
+    "category": "Technical concepts and trade-off analysis",
+    "question": "What is the key difference between symmetric encryption (e.g., AES) and asymmetric encryption (e.g., RSA/ECDH), and why does TLS use both?",
+    "reference": "Symmetric encryption uses one shared secret key for both encryption and decryption and is very fast for bulk data, but requires securely sharing that key first. Asymmetric encryption uses a public/private key pair (no pre-shared secret needed), but is much slower. TLS uses asymmetric cryptography during the handshake to authenticate the server and safely establish a shared session key, then switches to symmetric encryption for fast bulk data transfer.",
+    "key_points": [
+      "Distinguishes shared secret key (symmetric) vs. public/private key pair (asymmetric)",
+      "Explains TLS uses asymmetric crypto for handshake/key exchange and symmetric crypto for fast bulk traffic"
+    ]
+  },
+  {
+    "id": 46,
+    "difficulty": "medium",
+    "category": "Technical concepts and trade-off analysis",
+    "question": "Compare short polling, webhooks, and WebSockets for delivering updates from a server to a client. When is each approach most appropriate?",
+    "reference": "- Short polling: Client repeatedly requests updates on a timer. Simple and stateless, but wastes bandwidth/requests when idle and adds latency up to the poll interval. Best for low-frequency, simple status checks.\n- Webhooks: Server sends an HTTP POST to a client's public callback URL when an event occurs. Efficient (no idle polling), great for server-to-server integrations, but requires the receiver to expose an HTTP endpoint and handle retries/signatures.\n- WebSockets: Persistent bidirectional TCP-based connection. Best for low-latency, high-frequency, or two-way interactive apps (chat, live dashboards, multiplayer), at the cost of stateful connection management.",
+    "key_points": [
+      "Contrasts polling (simple, higher latency/overhead), webhooks (event-driven HTTP callbacks for server-to-server), and WebSockets (persistent bidirectional low-latency)",
+      "Identifies an appropriate use case and trade-off for each"
+    ]
+  },
+  {
+    "id": 47,
+    "difficulty": "medium",
+    "category": "Technical concepts and trade-off analysis",
+    "question": "In relational database design, when is it worth deliberately denormalizing a schema away from 3rd Normal Form (3NF), and what write/consistency costs do you incur?",
+    "reference": "Deliberate denormalization is justified for read-heavy workloads where expensive multi-table `JOIN`s or aggregations become a latency bottleneck (e.g., storing a cached `comment_count` on a `posts` table or embedding an immutable snapshot of `shipping_address` on an `orders` row).\n\nCosts: Higher storage usage (duplicate data), slower/more complex writes (must update multiple places), and risk of update anomalies / data inconsistency if one copy is updated without the others.",
+    "key_points": [
+      "Identifies read performance / avoiding expensive joins or aggregations as the reason to denormalize",
+      "Identifies write amplification, extra storage, and risk of inconsistent duplicate data as the costs"
+    ]
+  },
+  {
+    "id": 48,
+    "difficulty": "hard",
+    "category": "Technical concepts and trade-off analysis",
+    "question": "Compare write-through caching and write-back (write-behind) caching in terms of write latency, read consistency, and data-loss risk on crash.",
+    "reference": "- Write-through: Writes go synchronously to both the cache and the backing store before acknowledging. Write latency is higher (waits for DB/disk), but cache and DB stay consistent and crash data-loss risk is low.\n- Write-back: Writes update only the cache and acknowledge immediately, flushing to the backing store asynchronously later. Write latency is very low and bursts can be coalesced, but if the cache node crashes before flushing, acknowledged writes are lost, and direct DB readers may see stale data.",
+    "key_points": [
+      "Compares write latency (write-through slower synchronous vs. write-back fast asynchronous)",
+      "Compares consistency (write-through consistent vs. write-back temporarily stale DB)",
+      "Compares durability/crash risk (write-back risks losing un-flushed acknowledged writes)"
+    ]
+  },
+  {
+    "id": 49,
+    "difficulty": "hard",
+    "category": "Technical concepts and trade-off analysis",
+    "question": "On a heavily imbalanced binary classification dataset (e.g., 0.1% positive class), why can ROC-AUC look misleadingly optimistic while Precision-Recall AUC (PR-AUC) gives a clearer picture?",
+    "reference": "ROC curves plot True Positive Rate (TPR) against False Positive Rate (FPR = FP / (FP + TN)). When negatives vastly outnumber positives (99.9%), TN is huge, so even a large number of false positives (FP) keeps FPR very small—making ROC-AUC look high despite poor precision.\n\nPrecision-Recall curves plot Precision (TP / (TP + FP)) against Recall (TP / (TP + FN)). Because Precision ignores TN and directly compares FP against TP, it immediately exposes when false positives overwhelm true positives.",
+    "key_points": [
+      "Notes ROC-AUC uses FPR = FP / (FP + TN), which stays small when TN is huge",
+      "Notes Precision = TP / (TP + FP) does not use TN, so PR-AUC directly penalizes false positives on rare-positive data"
+    ]
+  },
+  {
+    "id": 50,
+    "difficulty": "very_hard",
+    "category": "Technical concepts and trade-off analysis",
+    "question": "Compare Speculative Decoding and Weight Quantization (e.g., INT4/INT8) for accelerating autoregressive LLM inference: which hardware bottleneck does each address, and what is the fundamental quality/accuracy trade-off of each?",
+    "reference": "Both target the memory-bandwidth-bound decode phase, but differently:\n- Weight Quantization (INT4/INT8) reduces the bit-width of weights (and optionally KV cache), shrinking VRAM footprint and bytes read per token. Trade-off: irreversible numerical approximation that can slightly degrade accuracy/perplexity.\n- Speculative Decoding uses a small fast draft model to propose k candidate tokens, which the large target model verifies in a *single* parallel forward pass (increasing arithmetic intensity so multiple tokens are produced per weight-load). Trade-off: mathematically preserves the exact target model's output distribution (zero quality loss), but requires extra VRAM/compute for the draft model and speedups depend on the token acceptance rate.",
+    "key_points": [
+      "Identifies both accelerate the memory-bandwidth-bound decode phase",
+      "Explains Quantization reduces bytes loaded/VRAM per token at the cost of slight numerical/accuracy degradation",
+      "Explains Speculative Decoding verifies k draft tokens in one parallel target pass (higher arithmetic intensity) with no target distribution loss, trading draft overhead and acceptance-rate dependence"
+    ]
+  }
+]
