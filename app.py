@@ -48,7 +48,10 @@ tab_play, tab_bench, tab_rules = st.tabs(
 # TAB 1: Live Router Playground
 # ---------------------------------------------------------------------------
 with tab_play:
-    st.subheader("Test a Query Live")
+    st.subheader("Live Router Playground")
+    st.caption(
+        "**Primary Mode: Auto Router V2 (Recommended)** — Automatically routes each query to Small or Big based on complexity."
+    )
 
     c1, c2, c3 = st.columns(3)
     if c1.button("Sample: Simple Factual", width="stretch"):
@@ -76,33 +79,47 @@ with tab_play:
         placeholder="Ask a factual, coding, math, or architecture question...",
     )
 
-    col_mode, col_tok = st.columns([2, 1])
-    mode_label = col_mode.selectbox(
-        "Routing Mode",
-        [
-            "Auto (Router V2 - Selective)",
-            "Auto (Router V1 - Legacy)",
-            "Manual: Small (openai/gpt-oss-20b)",
-            "Manual: Big (openai/gpt-oss-120b)",
-        ],
-    )
-    max_tokens = col_tok.slider("Max completion tokens", min_value=500, max_value=6000, value=3000, step=250)
+    with st.expander("Advanced Evaluation & Model Controls", expanded=False):
+        mode_label = st.radio(
+            "Execution Mode",
+            [
+                "Auto Router V2 — Recommended (Primary)",
+                "Manual Small — Model Comparison / Baseline Testing (openai/gpt-oss-20b)",
+                "Manual Big — Model Comparison / Baseline Testing (openai/gpt-oss-120b)",
+                "Auto Router V1 — Older Implementation (Comparison Only)",
+            ],
+            index=0,
+        )
+        max_tokens = st.slider(
+            "Max completion tokens",
+            min_value=500,
+            max_value=6000,
+            value=3000,
+            step=250,
+        )
 
     mode_map = {
-        "Auto (Router V2 - Selective)": "auto_v2",
-        "Auto (Router V1 - Legacy)": "auto_v1",
-        "Manual: Small (openai/gpt-oss-20b)": "manual_small",
-        "Manual: Big (openai/gpt-oss-120b)": "manual_big",
+        "Auto Router V2 — Recommended (Primary)": "auto_v2",
+        "Manual Small — Model Comparison / Baseline Testing (openai/gpt-oss-20b)": "manual_small",
+        "Manual Big — Model Comparison / Baseline Testing (openai/gpt-oss-120b)": "manual_big",
+        "Auto Router V1 — Older Implementation (Comparison Only)": "auto_v1",
     }
     selected_mode = mode_map[mode_label]
 
     # Live offline routing preview before user clicks Run
-    if prompt.strip() and selected_mode.startswith("auto_"):
-        ver = "v2" if selected_mode == "auto_v2" else "v1"
-        preview = explain_routing(prompt, version=ver)
-        st.info(
-            f"**Routing Preview ({ver.upper()}):** `{preview['chosen_model']}` ({preview['model_size']}) — {preview['reason']}"
-        )
+    if prompt.strip():
+        if selected_mode.startswith("auto_"):
+            ver = "v2" if selected_mode == "auto_v2" else "v1"
+            preview = explain_routing(prompt, version=ver)
+            st.info(
+                f"**Routing Preview ({ver.upper()}):** `{preview['chosen_model']}` ({preview['model_size']}) — {preview['reason']}"
+            )
+        else:
+            forced = MODELS["small"] if selected_mode == "manual_small" else MODELS["big"]
+            forced_size = "small" if selected_mode == "manual_small" else "big"
+            st.info(
+                f"**Manual Override Preview:** `{forced}` ({forced_size}) — Selected via Advanced Evaluation & Model Controls."
+            )
 
     if st.button("Run Query", type="primary"):
         if not prompt.strip():
@@ -147,6 +164,17 @@ with tab_play:
                     st.markdown(
                         f"- **{item['model_size'].upper()}** (`{item['latency']}s`) — {item['question'][:90]}..."
                     )
+
+    st.markdown("---")
+    st.markdown("### Why These Modes Exist")
+    st.markdown(
+        """
+- **Auto Router V2 — Recommended:** Automatically analyzes the incoming query and selects Small or Big based on the current routing rules. This is the main purpose of the project: users submit questions without having to decide which model to use.
+- **Manual Small — Baseline Testing:** Forces the smaller model to answer every query. Useful for measuring its response quality, speed, and behavior against the router and the larger model.
+- **Manual Big — Baseline Testing:** Forces the larger model to answer every query. Useful for comparing response quality, latency, and token usage against Small and evaluating whether automatic routing makes sensible choices.
+- **Auto Router V1 — Previous Implementation:** Runs the earlier routing strategy. Kept for research and comparison so users can understand how the routing approach evolved from V1 to V2.
+        """.strip()
+    )
 
 # ---------------------------------------------------------------------------
 # TAB 2: Benchmark Dashboard
