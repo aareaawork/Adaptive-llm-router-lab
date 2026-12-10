@@ -46,6 +46,17 @@ flowchart LR
 - **Benchmark Dashboard:** Inspects saved model measurements, LLM-as-judge scores, per-category comparisons, and offline router simulations while clearly distinguishing live measurements from offline simulations and unrun datasets.
 - **Routing Transparency:** Interactive offline rule inspector showing exact V2 complexity scores (`score / 2`), fast-path status, matched domain/reasoning signals, and structural triggers with zero API calls.
 - **CLI & Evaluation Pipeline:** Scripts for running benchmarks (`run_all.py`), LLM-as-judge grading (`judge.py`), offline V1 simulation (`evaluate_router_offline.py`), live V2 evaluation with exponential backoff (`evaluate_router_v2.py`), and 50-question benchmark validation (`validate_router_benchmark_v2.py`).
+- ## Application Screenshots
+
+### Live Router Playground
+The primary interface where users submit queries and Auto Router V2 selects the appropriate model.
+
+![Live Router Playground](screenshots/playground.png)
+
+### Benchmark Dashboard
+Explore model comparisons, benchmark scores, latency measurements, and evaluation results.
+
+![Benchmark Dashboard](screenshots/benchmark-dashboard.png)
 
 ---
 
